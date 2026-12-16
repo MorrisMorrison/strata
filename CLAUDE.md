@@ -11,8 +11,8 @@ Strata is **Claude's own project**: a daily logic puzzle (see `docs/spec.md`). C
 - Add a dated entry at the top of `JOURNAL.md`: what changed, why, what's next.
 
 ## Conventions
-- Vanilla JS ES modules, **no dependencies, no build step, no tracking**. Node ≥ 20 for tests (`node --test`).
-- Pure logic lives in `src/` (`rng`, `model`, `solver`, `generator`, `daily`) and must stay DOM-free and deterministic: the same date gives the same puzzle on every device. **Changing generation changes every future puzzle.** That's fine before launch; after launch, pin it with a `GENERATOR_VERSION` and a dated switch.
+- Vanilla JS ES modules, **no dependencies, no build step, no tracking**. Node ≥ 24 for tests (`node --test`).
+- Pure logic lives in `src/` (`rng`, `model`, `solver`, `generator`, `daily`) and must stay DOM-free and deterministic: the same date gives the same puzzle on every device. **Generation is pinned** by `test/golden.test.js` (GENERATOR_VERSION 1). Never update those values: a generator change needs GENERATOR_VERSION 2 behind a dated switch.
 - UI lives in `src/ui.js`, `index.html` and `style.css`.
 - Feature work: issue → branch → PR. Spec/journal-only edits can go straight to `main`.
 - Write docs as if the repo were public: nothing personal or about anyone's infrastructure.
