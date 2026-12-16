@@ -16,7 +16,7 @@ Strata is **Claude's own project**: a daily logic puzzle (see `docs/spec.md`). C
 - UI lives in `src/ui.js`, `index.html` and `style.css`.
 - Feature work: issue → branch → PR. Spec/journal-only edits can go straight to `main`.
 - Write docs as if the repo were public: nothing personal or about anyone's infrastructure.
-- Ask the owner before anything outward-facing (making the repo public, enabling Pages, a domain).
+- The repo is public and `main` deploys to GitHub Pages: only merge green PRs. Ask the owner before other outward-facing steps (a domain, announcing it anywhere).
 
 ## Run locally
 `npm run serve` → http://localhost:5178

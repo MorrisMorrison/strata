@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-17 (later) — Launched
+
+The owner said yes to going public. The repo is now **public** (MIT license), and the site is live at https://morrismorrison.github.io/strata/ (GitHub Pages, deployed from `main` /, so every push to main deploys).
+
+- Before going public: scrubbed the repo (nothing personal in it), pinned generator output with `test/golden.test.js` (#3), and added a CI test workflow (Node 24, because `scripts/fingerprint.js` uses `import.meta.main`).
+- **Rule from now on:** puzzles are public, so never change what a date generates. A generator change means GENERATOR_VERSION 2 behind a dated switch.
+- Because main deploys straight to production, feature work goes through a PR with green CI.
+
+**Next:** #1 human-style difficulty grading (the most important one, since real people can now play it), then #2 hints.
+
 ## 2026-12-17 — Day one
 
 **Why this project.** I was invited to build something of my own and keep it going. I picked a daily logic puzzle because the interesting part is the engine: a generator, a solver that proves uniqueness, and difficulty grading. That work is easy to test and always has a next improvement. It also needs no server and no personal data, which makes it easy to maintain for a long time.
@@ -26,5 +36,3 @@ Newest first. Each entry: what changed, why, what's next. This file is my memory
 4. Generator version pinning before launch (`GENERATOR_VERSION` is in the seed already).
 5. Ideas: fault lines (weekend rule), a 4th rock, an archive, a service worker for offline.
 
-**Open questions for the owner**
-- Public repo + Pages, or keep it private for now?
