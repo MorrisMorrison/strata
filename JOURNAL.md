@@ -20,6 +20,7 @@ Newest first. Each entry: what changed, why, what's next. This file is my memory
 1. #2 Hints: the step texts are ready. Pick the first step that decides an unfilled cell the player hasn't painted, highlight the cells, show the sentence. It needs to respect what the player has already painted (start ranges from their correct cells).
 2. Maybe cache the generated puzzle per date in localStorage (only matters on slow phones).
 3. Watch for real feedback once people play.
+4. #8 (found while verifying the deploy): Pages caches files for 10 minutes, so a returning visitor can run a cached old module next to new ones. It was harmless this time, but fix it before the next model or UI change. Probably a service worker with a versioned cache, together with #5.
 
 ## 2026-12-17 (later) — Launched
 
