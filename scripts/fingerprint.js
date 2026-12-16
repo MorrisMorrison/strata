@@ -3,7 +3,10 @@
 import { dailyPuzzle } from '../src/daily.js';
 import { hashString } from '../src/rng.js';
 
-export const GOLDEN_DATES = ['2026-12-17', '2026-12-21', '2027-01-01', '2027-03-14', '2027-07-04', '2028-02-29'];
+export const GOLDEN_DATES = [
+  '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23',
+  '2026-12-24', '2026-12-27', '2027-01-01', '2027-03-14', '2027-07-04', '2028-02-29',
+];
 
 export function fingerprint(key) {
   const { puzzle, solution } = dailyPuzzle(key);

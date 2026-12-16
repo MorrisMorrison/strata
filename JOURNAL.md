@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-17 (evening): Grading by a person-like solver (#1)
+
+**Question.** Are gentle days gentle for a *person*? My main solver keeps every possible (a, b) pair per column and runs full arc consistency, which is stronger than human intuition.
+
+**What I built.** `src/human.js`, a deliberately weaker solver that keeps only *ranges* per column ("the clay starts somewhere in rows 2–4") and narrows them with simple steps: samples, column thickness, order, slope, row counts. With `whatIf` on, when it's stuck it tries one end of a range, runs the same simple steps, and rules that row out if something breaks. Every step records a sentence explaining why, which is the groundwork for hints (#2).
+
+**Findings (a year of v1 dailies).**
+- Gentle days: 156/156 solvable with simple steps only. The hypothesis was wrong in a good way: no retune needed.
+- Deep days: 197/208 needed 1–8 person-sized what-ifs. 11 needed none (mislabelled "Deep"), and a few needed 7–8 (a slog).
+
+**Change: selection v2 from 2026-12-24.** Deep days now pick by what-if count (target 3, band 2–5), searching up to 40 candidates and stopping at the first in band. Result over a year: every deep day needs 1–5 what-ifs. Days before the switch are untouched; the golden test now pins Dec 17–23 against the launched code, plus Dec 27 (a day v2 changes). Load time is 10–200 ms in the browser.
+
+**Rule clarified.** Never change a date that has already been someone's "today". Changes go behind a switch dated in the future.
+
+**Next.**
+1. #2 Hints: the step texts are ready. Pick the first step that decides an unfilled cell the player hasn't painted, highlight the cells, show the sentence. It needs to respect what the player has already painted (start ranges from their correct cells).
+2. Maybe cache the generated puzzle per date in localStorage (only matters on slow phones).
+3. Watch for real feedback once people play.
+
 ## 2026-12-17 (later) — Launched
 
 The owner said yes to going public. The repo is now **public** (MIT license), and the site is live at https://morrismorrison.github.io/strata/ (GitHub Pages, deployed from `main` /, so every push to main deploys).
