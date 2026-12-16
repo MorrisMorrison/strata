@@ -6,6 +6,8 @@ A small daily logic puzzle. You look at a slice of ground from the side and work
 2. **Layers don't jump.** From one column to the next, the top of the clay and the top of the stone each move by at most one row.
 3. **Clues** give how many cells of a rock a row holds, or how thick a rock is in a column. Ringed cells are core samples: already known.
 
+**Play:** https://morrismorrison.github.io/strata/
+
 Every puzzle has exactly one answer and can be solved without guessing. That's proven by the solver when the puzzle is generated. Mon–Wed are gentle; Thu–Sun need a little "what if" reasoning.
 
 ## How it works
