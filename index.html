@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Strata — a daily puzzle about rock layers</title>
+  <meta name="description" content="A small daily logic puzzle: work out where the sand, clay and stone lie.">
+  <meta name="theme-color" content="#f3ead8">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Strata</h1>
+      <p class="meta" id="meta">&nbsp;</p>
+    </div>
+    <div class="top-actions">
+      <span class="timer" id="timer" aria-label="Time">0:00</span>
+      <button class="icon-btn" id="help-btn" aria-label="How to play">?</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="board-wrap">
+      <div class="sky" aria-hidden="true"></div>
+      <div class="board" id="board" role="grid" aria-label="Puzzle grid"></div>
+    </div>
+
+    <div class="brushes" role="radiogroup" aria-label="Brush">
+      <button class="brush" data-brush="0" role="radio"><span class="swatch rock-0"></span>Sand</button>
+      <button class="brush" data-brush="1" role="radio"><span class="swatch rock-1"></span>Clay</button>
+      <button class="brush" data-brush="2" role="radio"><span class="swatch rock-2"></span>Stone</button>
+      <button class="brush" data-brush="-1" role="radio"><span class="swatch rock-empty"></span>Erase</button>
+    </div>
+
+    <div class="tools">
+      <button class="text-btn" id="undo-btn">Undo</button>
+      <button class="text-btn" id="reset-btn">Start over</button>
+    </div>
+  </main>
+
+  <dialog id="help">
+    <h2>How to play</h2>
+    <p>You're looking at a slice of ground from the side. Paint every cell with its rock.</p>
+    <ol>
+      <li><strong>Sand on top, clay in the middle, stone at the bottom.</strong> Every column has all three, in that order, each at least one cell thick.</li>
+      <li><strong>Layers don't jump.</strong> From one column to the next, the top of the clay and the top of the stone each move up or down by at most one row.</li>
+      <li><strong>Clues.</strong> A number beside a row says how many cells of that rock the row holds. A number under a column says how thick that rock is there. A cell with a ring is a core sample: already known.</li>
+    </ol>
+    <p class="small">There's exactly one answer, and you never need to guess. Pick a rock below the grid, then tap or drag. Keys 1–3 pick a rock, 0 erases. Mon–Wed are gentler; Thu–Sun ask for a bit of "what if" thinking.</p>
+    <form method="dialog"><button class="primary">Play</button></form>
+  </dialog>
+
+  <dialog id="win">
+    <h2>Solved</h2>
+    <p id="win-text"></p>
+    <p class="small" id="win-stats"></p>
+    <div class="win-actions">
+      <button class="primary" id="share-btn">Copy result</button>
+      <form method="dialog"><button class="text-btn">Close</button></form>
+    </div>
+    <p class="small">A new slice of ground every day.</p>
+  </dialog>
+
+  <script type="module" src="src/ui.js"></script>
+</body>
+</html>

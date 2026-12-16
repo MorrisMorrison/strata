@@ -1,0 +1,302 @@
+// The play page. Everything here is DOM; puzzle logic lives in the other modules.
+
+import { dailyPuzzle, dateKey } from './daily.js';
+import { solutionGrid, ROCK_NAMES, SAND, CLAY, STONE } from './model.js';
+import { GENERATOR_VERSION } from './generator.js';
+
+const EMPTY = -1;
+const params = new URLSearchParams(location.search);
+const key = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : dateKey();
+const daily = dailyPuzzle(key);
+const { puzzle, solution } = daily;
+const { w, h, clues } = puzzle;
+const answer = solutionGrid(solution, h);
+const storeKey = `strata:v${GENERATOR_VERSION}:${key}`;
+
+// ---------- state ----------
+const locked = Array.from({ length: h }, (_, r) => Array(w).fill(r === 0 || r === h - 1));
+let cells = Array.from({ length: h }, (_, r) => Array(w).fill(r === 0 ? SAND : r === h - 1 ? STONE : EMPTY));
+for (const s of clues.samples) {
+  cells[s.row][s.col] = s.rock;
+  locked[s.row][s.col] = true;
+}
+let elapsed = 0;
+let solved = false;
+let brush = CLAY;
+const undoStack = [];
+
+const saved = load();
+if (saved) {
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (!locked[r][c]) cells[r][c] = saved.cells[r][c];
+  elapsed = saved.elapsed ?? 0;
+  solved = !!saved.solved;
+}
+
+function load() {
+  try {
+    const v = JSON.parse(localStorage.getItem(storeKey));
+    return v && Array.isArray(v.cells) && v.cells.length === h ? v : null;
+  } catch {
+    return null;
+  }
+}
+function save() {
+  try {
+    localStorage.setItem(storeKey, JSON.stringify({ cells, elapsed, solved }));
+  } catch { /* storage full or blocked: play on without saving */ }
+}
+
+// ---------- board ----------
+const board = document.getElementById('board');
+board.parentElement.style.setProperty('--w', w);
+const cellEls = [];
+const rowChips = []; // {el, clue}
+const colChips = [];
+const dot = (rock) => `<span class="dot rock-${rock}"></span>`;
+const chip = (clue, label) => {
+  const el = document.createElement('span');
+  el.className = 'chip';
+  el.innerHTML = `${dot(clue.rock)}${clue.count}`;
+  el.setAttribute('aria-label', label);
+  return el;
+};
+
+for (let r = 0; r < h; r++) {
+  const rowEls = [];
+  for (let c = 0; c < w; c++) {
+    const b = document.createElement('button');
+    b.className = 'cell';
+    b.dataset.r = r;
+    b.dataset.c = c;
+    b.setAttribute('role', 'gridcell');
+    if (locked[r][c]) b.classList.add('locked');
+    if (clues.samples.some((s) => s.row === r && s.col === c)) b.classList.add('sample');
+    board.appendChild(b);
+    rowEls.push(b);
+  }
+  cellEls.push(rowEls);
+  const side = document.createElement('div');
+  side.className = 'clues-row';
+  for (const k of clues.rows.filter((x) => x.row === r).sort((x, y) => x.rock - y.rock)) {
+    const el = chip(k, `Row ${r + 1}: ${k.count} ${ROCK_NAMES[k.rock]}`);
+    side.appendChild(el);
+    rowChips.push({ el, clue: k });
+  }
+  board.appendChild(side);
+}
+for (let c = 0; c < w; c++) {
+  const under = document.createElement('div');
+  under.className = 'clues-col';
+  for (const k of clues.cols.filter((x) => x.col === c)) {
+    const el = chip(k, `Column ${c + 1}: ${ROCK_NAMES[k.rock]} ${k.count} thick`);
+    under.appendChild(el);
+    colChips.push({ el, clue: k });
+  }
+  board.appendChild(under);
+}
+
+function render() {
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const el = cellEls[r][c];
+      const v = cells[r][c];
+      el.className = el.className.replace(/\s?rock-\S+/g, '');
+      if (v !== EMPTY) el.classList.add(`rock-${v}`);
+      el.setAttribute('aria-label', `Row ${r + 1}, column ${c + 1}: ${v === EMPTY ? 'empty' : ROCK_NAMES[v]}`);
+    }
+  }
+  for (const { el, clue } of rowChips) {
+    const n = cells[clue.row].filter((x) => x === clue.rock).length;
+    const full = cells[clue.row].every((x) => x !== EMPTY);
+    el.classList.toggle('over', n > clue.count || (full && n !== clue.count));
+    el.classList.toggle('met', full && n === clue.count);
+  }
+  const profile = []; // per column: [a, b] if fully painted in a legal order, else null
+  for (let c = 0; c < w; c++) {
+    const col = cells.map((row) => row[c]);
+    let bad = false;
+    let last = SAND;
+    for (const v of col) {
+      if (v === EMPTY) continue;
+      if (v < last) bad = true;
+      last = v;
+    }
+    const full = col.every((v) => v !== EMPTY);
+    if (full && !col.includes(CLAY)) bad = true;
+    profile.push(full && !bad ? [col.indexOf(CLAY), col.indexOf(STONE)] : null);
+    for (let r = 0; r < h; r++) cellEls[r][c].classList.toggle('col-bad', bad);
+  }
+  // Rule 2: neighbouring finished columns whose boundaries jump more than one row.
+  for (let c = 0; c + 1 < w; c++) {
+    const p = profile[c];
+    const q = profile[c + 1];
+    if (p && q && (Math.abs(p[0] - q[0]) > 1 || Math.abs(p[1] - q[1]) > 1)) {
+      for (let r = 0; r < h; r++) {
+        cellEls[r][c].classList.add('col-bad');
+        cellEls[r][c + 1].classList.add('col-bad');
+      }
+    }
+  }
+  for (const { el, clue } of colChips) {
+    const col = cells.map((row) => row[clue.col]);
+    const n = col.filter((x) => x === clue.rock).length;
+    const full = col.every((x) => x !== EMPTY);
+    el.classList.toggle('over', n > clue.count || (full && n !== clue.count));
+    el.classList.toggle('met', full && n === clue.count);
+  }
+  board.classList.toggle('solved', solved);
+}
+
+// ---------- painting ----------
+let painting = null; // value being painted during a stroke
+
+function paintAt(el) {
+  if (!el || !el.classList.contains('cell') || solved) return;
+  const r = +el.dataset.r;
+  const c = +el.dataset.c;
+  if (locked[r][c] || cells[r][c] === painting) return;
+  cells[r][c] = painting;
+  render();
+}
+
+board.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.cell');
+  if (!el || solved) return;
+  const r = +el.dataset.r;
+  const c = +el.dataset.c;
+  if (locked[r][c]) return;
+  undoStack.push(cells.map((row) => row.slice()));
+  if (undoStack.length > 200) undoStack.shift();
+  // Tapping a cell that already has the brush's rock clears it; the stroke then erases.
+  painting = cells[r][c] === brush ? EMPTY : brush;
+  lastPoint = [e.clientX, e.clientY];
+  paintAt(el);
+  e.preventDefault();
+});
+let lastPoint = null;
+window.addEventListener('pointermove', (e) => {
+  if (painting === null) return;
+  // Walk the segment since the last event so a fast swipe doesn't skip cells.
+  const [x0, y0] = lastPoint ?? [e.clientX, e.clientY];
+  const dist = Math.hypot(e.clientX - x0, e.clientY - y0);
+  const steps = Math.max(1, Math.ceil(dist / 6));
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    paintAt(document.elementFromPoint(x0 + (e.clientX - x0) * t, y0 + (e.clientY - y0) * t));
+  }
+  lastPoint = [e.clientX, e.clientY];
+});
+const endStroke = () => {
+  if (painting === null) return;
+  painting = null;
+  lastPoint = null;
+  save();
+  checkWin();
+};
+window.addEventListener('pointerup', endStroke);
+window.addEventListener('pointercancel', endStroke);
+
+// ---------- brushes, tools ----------
+const brushEls = [...document.querySelectorAll('.brush')];
+function setBrush(v) {
+  brush = v;
+  for (const b of brushEls) b.setAttribute('aria-checked', String(+b.dataset.brush === v));
+}
+for (const b of brushEls) b.addEventListener('click', () => setBrush(+b.dataset.brush));
+window.addEventListener('keydown', (e) => {
+  if (e.target.closest?.('dialog')) return;
+  if (e.key === '1') setBrush(SAND);
+  else if (e.key === '2') setBrush(CLAY);
+  else if (e.key === '3') setBrush(STONE);
+  else if (e.key === '0') setBrush(EMPTY);
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'z') undo();
+});
+setBrush(CLAY);
+
+function undo() {
+  if (solved || !undoStack.length) return;
+  cells = undoStack.pop();
+  render();
+  save();
+}
+document.getElementById('undo-btn').addEventListener('click', undo);
+document.getElementById('reset-btn').addEventListener('click', () => {
+  if (solved || !confirm('Clear the grid and start over?')) return;
+  undoStack.push(cells.map((row) => row.slice()));
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (!locked[r][c]) cells[r][c] = EMPTY;
+  render();
+  save();
+});
+
+// ---------- timer ----------
+const timerEl = document.getElementById('timer');
+const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+timerEl.textContent = fmt(elapsed);
+setInterval(() => {
+  if (solved || document.hidden) return;
+  elapsed++;
+  timerEl.textContent = fmt(elapsed);
+  if (elapsed % 5 === 0) save();
+}, 1000);
+
+// ---------- win ----------
+function checkWin() {
+  if (solved) return;
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (cells[r][c] !== answer[r][c]) return;
+  solved = true;
+  save();
+  recordStats();
+  render();
+  setTimeout(showWin, 450);
+}
+
+const level = daily.strength === 'plain' ? 'Gentle' : 'Deep';
+
+function recordStats() {
+  try {
+    const s = JSON.parse(localStorage.getItem('strata:stats')) ?? { solved: 0, streak: 0, best: 0, last: null };
+    if (s.last === key) return;
+    const prev = new Date(key + 'T12:00:00');
+    prev.setDate(prev.getDate() - 1);
+    s.streak = s.last === dateKey(prev) ? s.streak + 1 : 1;
+    s.best = Math.max(s.best, s.streak);
+    s.solved += 1;
+    s.last = key;
+    localStorage.setItem('strata:stats', JSON.stringify(s));
+  } catch { /* no storage, no stats */ }
+}
+
+function showWin() {
+  document.getElementById('win-text').textContent = `Strata #${daily.number} (${level}) in ${fmt(elapsed)}.`;
+  try {
+    const s = JSON.parse(localStorage.getItem('strata:stats'));
+    if (s) document.getElementById('win-stats').textContent = `Solved ${s.solved} · streak ${s.streak} · best ${s.best}`;
+  } catch { /* ignore */ }
+  document.getElementById('win').showModal();
+}
+
+document.getElementById('share-btn').addEventListener('click', async (e) => {
+  // Spoiler-free: the shape of the land isn't shared, only the day and the time.
+  const text = `Strata #${daily.number} · ${level} · ${fmt(elapsed)} ⛰️`;
+  try {
+    await navigator.clipboard.writeText(text);
+    e.target.textContent = 'Copied';
+  } catch {
+    e.target.textContent = text;
+  }
+});
+
+// ---------- header, help ----------
+const pretty = new Date(key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+document.getElementById('meta').textContent = `#${daily.number} · ${pretty} · ${level}`;
+const help = document.getElementById('help');
+document.getElementById('help-btn').addEventListener('click', () => help.showModal());
+if (!localStorage.getItem('strata:seen-help')) {
+  help.showModal();
+  try { localStorage.setItem('strata:seen-help', '1'); } catch { /* ignore */ }
+}
+
+render();
+if (solved) {
+  board.classList.add('solved');
+}

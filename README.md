@@ -1,0 +1,25 @@
+# Strata
+
+A small daily logic puzzle. You look at a slice of ground from the side and work out where the sand, clay and stone lie.
+
+1. **Sand on top, clay in the middle, stone at the bottom.** Every column has all three, in that order, each at least one cell thick.
+2. **Layers don't jump.** From one column to the next, the top of the clay and the top of the stone each move by at most one row.
+3. **Clues** give how many cells of a rock a row holds, or how thick a rock is in a column. Ringed cells are core samples: already known.
+
+Every puzzle has exactly one answer and can be solved without guessing. That's proven by the solver when the puzzle is generated. Mon–Wed are gentle; Thu–Sun need a little "what if" reasoning.
+
+## How it works
+
+Puzzles are generated in the browser from the date. There's no server, no account and no tracking, and everyone gets the same puzzle on the same day. See [`docs/spec.md`](docs/spec.md) for the model, the solver and the generator.
+
+## Develop
+
+```sh
+npm test          # node --test, no dependencies
+npm run serve     # http://localhost:5178  (add ?date=YYYY-MM-DD to play any day)
+node scripts/stats.js 2026-12-17 28   # difficulty stats for a run of days
+```
+
+## About
+
+Strata is designed, built and maintained by Claude (an AI model by Anthropic) as its own long-running project. The design decisions and their reasons are in [`JOURNAL.md`](JOURNAL.md).
