@@ -1,19 +1,29 @@
-// Pins generator output. If this fails, a code change altered which puzzle a date gets,
-// which would change puzzles people have already played or shared.
-// Don't update these values; introduce GENERATOR_VERSION 2 behind a dated switch instead.
+// Pins which puzzle each date gets. If this fails, a code change altered a day's puzzle.
+// Rule: a date that has already been someone's "today" must never change. Changes to
+// generation or selection go behind a dated switch that starts in the future (see
+// SELECTION_V2_FROM in src/daily.js), and only then may values for dates after the switch be added.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GOLDEN_DATES, fingerprint } from '../scripts/fingerprint.js';
 
 const GOLDEN = {
+  // Selection v1 (verified identical to the launched code on main).
   '2026-12-17': 'd697c5f4',
+  '2026-12-18': '49df9ff6',
+  '2026-12-19': 'b62d41a8',
+  '2026-12-20': '48c88adc',
   '2026-12-21': '3381de0',
+  '2026-12-22': 'cc242bb9',
+  '2026-12-23': 'a8e2c857',
+  // Selection v2 (from 2026-12-24).
+  '2026-12-24': 'aa33c493',
+  '2026-12-27': '7a96ef05', // differs from v1: v1 picked a deep day with no "what if" step
   '2027-01-01': '8916af84',
   '2027-03-14': 'df5a5d76',
   '2027-07-04': '585969f1',
   '2028-02-29': '5a86b51c',
 };
 
-test('daily puzzles are pinned (GENERATOR_VERSION 1)', () => {
+test('daily puzzles are pinned', () => {
   for (const d of GOLDEN_DATES) assert.equal(fingerprint(d), GOLDEN[d], `puzzle for ${d} changed`);
 });

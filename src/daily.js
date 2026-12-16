@@ -3,6 +3,7 @@
 import { hashString } from './rng.js';
 import { generate, GENERATOR_VERSION } from './generator.js';
 import { PLAIN, LOOKAHEAD } from './solver.js';
+import { humanSolve } from './human.js';
 
 export const EPOCH = '2026-12-17'; // puzzle #1
 const CANDIDATES = 12;
@@ -43,14 +44,36 @@ function distance(stats, strength) {
   return d + 0.5 * stats.samples; // fewer pre-drilled cells is nicer
 }
 
+// Selection v2 (from this date on): deep days are picked by how many person-sized
+// "what if" steps they need (src/human.js), aiming for 2–5. Before this date the v1 pick
+// stands, so no puzzle that has already been someone's "today" ever changes.
+export const SELECTION_V2_FROM = '2026-12-24';
+const WHATIF_TARGET = 3;
+const DEEP_CANDIDATES_V2 = 40;
+
+function distanceV2(g, strength, puzzle) {
+  if (strength !== LOOKAHEAD) return distance(g.stats, strength);
+  const hu = humanSolve(puzzle, { whatIf: true });
+  if (!hu.solved) return 1000; // never pick something a person can't reach without guessing
+  const n = hu.whatIfs;
+  let d = 3 * Math.abs(n - WHATIF_TARGET);
+  if (n < 2) d += 10;
+  if (n > 5) d += 4 * (n - 5);
+  return d + 0.5 * g.stats.samples;
+}
+
 export function dailyPuzzle(key) {
   const strength = strengthFor(key);
+  const v2 = key >= SELECTION_V2_FROM;
   const base = hashString(`strata:v${GENERATOR_VERSION}:${key}`);
+  const deepV2 = v2 && strength === LOOKAHEAD;
+  const tries = deepV2 ? DEEP_CANDIDATES_V2 : CANDIDATES;
   let best = null;
-  for (let i = 0; i < CANDIDATES; i++) {
+  for (let i = 0; i < tries; i++) {
     const g = generate((base + i * 0x9e3779b1) >>> 0, { strength });
-    const s = -distance(g.stats, strength);
+    const s = -(deepV2 ? distanceV2(g, strength, g.puzzle) : distance(g.stats, strength));
     if (!best || s > best.s) best = { ...g, s };
+    if (deepV2 && s > -3 - 0.5 * g.stats.samples - 0.01) break; // within one what-if of the target: good enough
   }
   const { s, ...rest } = best;
   return { ...rest, key, number: puzzleNumber(key), strength };

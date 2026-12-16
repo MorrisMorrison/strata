@@ -47,7 +47,10 @@ All of this runs in the browser at load. It's deterministic, so everyone gets th
 ## Daily
 
 - Day key = local date `YYYY-MM-DD`. Puzzle `#1` = 2026-12-17.
-- Mon–Wed plain; Thu–Sun lookahead allowed, preferring candidates that actually need it.
+- Mon–Wed plain; Thu–Sun lookahead allowed.
+- Selection v1 (until 2026-12-23): 12 candidates, closest to a target band of solver rounds/lookaheads.
+- Selection v2 (from 2026-12-24): deep days are graded by the person-like solver (`src/human.js`): ranges per column, simple explainable steps, and "what if" on range ends. Pick the first of up to 40 candidates that needs 2–4 what-ifs (else the closest to 3). Gentle days are unchanged.
+- A date that has been someone's "today" never changes (golden test).
 
 ## Play page
 
