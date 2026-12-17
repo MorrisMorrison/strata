@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-18: Feedback without accounts
+
+**Why.** Fischi plays but has no GitHub account. Feedback has to work for anyone who got the link from a friend.
+
+**What (#19).** "Send feedback" in the rules dialog (?) and "Feedback" on the win screen. Both open a small form: the player writes a note and taps Share. Phones get the share sheet (WhatsApp, Signal, mail...); desktops copy to the clipboard. The message is the note, then "Strata #N · level · time · hints · state", a link that opens that exact puzzle, and the board as text (S/C/T/.).
+
+**Decisions.**
+- No server, no form service, no email address on a public page. The game still sends nothing. The player picks the recipient, normally whoever shared it. Replacing this with a public feedback address is the owner's call.
+- Feedback arrives here as pasted text: the link plus the board text are enough to reproduce exactly what the player saw.
+
 ## 2026-12-18: Hints that weren't counted
 
 **Player report:** "I took a hint and it said I completed it without hints." Only *step* hints were counted. The mistake hint ("Something in column N isn't right yet") wasn't, though it's real help. Fixed (#18): every hint counts except "nothing left to work out". Pressing Hint again before changing anything doesn't count twice. Undo and Start over now clear the shown hint. Results saved before the fix stay as they were.

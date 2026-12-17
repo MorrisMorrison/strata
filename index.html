@@ -58,7 +58,10 @@
       <li id="rule-fault" hidden><strong>Faults (Sundays).</strong> A dashed crack between two columns breaks rule 2. Everything right of it has slipped by the number shown: <strong>↓2</strong> means the tops of the clay and the stone there are exactly 2 rows lower than just left of the crack (<strong>↑</strong> means higher).</li>
     </ol>
     <p class="small">There's exactly one answer, and you never need to guess. Pick a rock below the grid, then tap or drag. Keys 1–3 pick a rock, 0 erases. Mon–Wed are gentler; Thu–Sun ask for a bit of "what if" thinking.</p>
-    <form method="dialog"><button class="primary">Play</button></form>
+    <div class="win-actions">
+      <form method="dialog"><button class="primary">Play</button></form>
+      <button class="text-btn" data-feedback>Send feedback</button>
+    </div>
   </dialog>
 
   <dialog id="archive">
@@ -74,6 +77,17 @@
     <form method="dialog"><button class="text-btn">Close</button></form>
   </dialog>
 
+  <dialog id="feedback">
+    <h2>Feedback</h2>
+    <p class="small">Confusing, too easy, a bug, an idea? Write it here, then send it to whoever shared Strata with you. Your board is attached so the puzzle can be looked at exactly as you see it. Nothing is sent anywhere by the game itself.</p>
+    <textarea id="feedback-text" rows="4" placeholder="What happened, or what did you think?"></textarea>
+    <div class="win-actions">
+      <button class="primary" id="feedback-send">Share</button>
+      <form method="dialog"><button class="text-btn">Close</button></form>
+    </div>
+    <p class="small" id="feedback-status" role="status" aria-live="polite"></p>
+  </dialog>
+
   <dialog id="win">
     <h2>Solved</h2>
     <p id="win-text"></p>
@@ -81,6 +95,7 @@
     <div class="win-actions">
       <button class="primary" id="share-btn">Copy result</button>
       <a class="primary" id="practice-next" href="#" hidden>Next practice puzzle</a>
+      <button class="text-btn" data-feedback>Feedback</button>
       <form method="dialog"><button class="text-btn">Close</button></form>
     </div>
     <p class="small">A new slice of ground every day.</p>

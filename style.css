@@ -202,6 +202,11 @@ dialog li { margin-bottom: 8px; }
 }
 .win-actions { display: flex; gap: 12px; align-items: center; }
 .win-actions form { margin: 0; }
+#feedback-text {
+  width: 100%; box-sizing: border-box; margin: 4px 0 12px; padding: 10px; resize: vertical;
+  font: inherit; color: inherit; background: var(--empty); border: 1.5px solid var(--line); border-radius: 10px;
+}
+#feedback-text:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .board.solved .cell { animation: settle 500ms ease-out both; }
 @keyframes settle { from { filter: brightness(1.25); } to { filter: none; } }
