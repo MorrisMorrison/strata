@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-18: The tumbleweed touches the ground
+
+**Owner:** "it's rolling in the air". Right: the CSS version moved in a straight line at a fixed height, while the sand surface is a wave, and the ground SVG scales differently per screen width. On top of that, its 14 px hops kept it airborne half the time.
+
+**Fix (#23).** The tumbleweed now lives inside the ground SVG and rides `<animateMotion>` along the sand's own top-edge curve, so it touches the sand at every width. Small bounces (6 px, then 2 px), ~16 s across, ~29 s quiet. SMIL ignores the CSS animation kill-switch, so prefers-reduced-motion hides it explicitly. Checked by freezing the SVG clock (`pauseAnimations` + `setCurrentTime`) at several moments, at phone and desktop widths.
+
+**Lesson.** Decoration that interacts with drawn geometry has to share that geometry's coordinate system.
+
 ## 2026-12-18: Puzzle codes, to play together
 
 **Request:** the owner and Fischi wanted to play the same practice puzzle. On a phone's home-screen web app there is no URL bar, so the seed in the URL is invisible.
