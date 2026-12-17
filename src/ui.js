@@ -495,5 +495,53 @@ document.getElementById('hint-btn').addEventListener('click', () => {
   hintEl.hidden = false;
 });
 
+// ---------- feedback ----------
+// No server: the player shares a ready-made message (their note, the puzzle, the board) however they like.
+const feedback = document.getElementById('feedback');
+const feedbackText = document.getElementById('feedback-text');
+const feedbackStatus = document.getElementById('feedback-status');
+function feedbackMessage() {
+  const where = practice ? `?practice=${practice.kind}-${practice.seed}` : `?date=${key}`;
+  const state = solved ? 'solved' : touched ? 'in progress' : 'not started';
+  const grid = cells.map((row) => row.map((v) => (v === EMPTY ? '.' : 'SCT'[v])).join('')).join('\n');
+  return [
+    feedbackText.value.trim() || '(no note)',
+    '',
+    `— Strata ${title} · ${level} · ${fmt(elapsed)} · ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} · ${state}`,
+    `${location.origin}${location.pathname}${where}`,
+    'Board (S sand, C clay, T stone, . empty):',
+    grid,
+  ].join('\n');
+}
+for (const b of document.querySelectorAll('[data-feedback]')) {
+  b.addEventListener('click', () => {
+    b.closest('dialog')?.close();
+    feedbackStatus.textContent = '';
+    feedback.showModal();
+    feedbackText.focus();
+  });
+}
+document.getElementById('feedback-send').addEventListener('click', async () => {
+  const text = feedbackMessage();
+  // Phones: the share sheet (WhatsApp, Signal, mail...). Desktop: copy to the clipboard.
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try {
+      await navigator.share({ text });
+      feedbackStatus.textContent = 'Thanks!';
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    feedbackStatus.textContent = 'Copied. Paste it into a message to whoever shared Strata with you. Thanks!';
+  } catch {
+    feedbackStatus.textContent = 'Copying failed. Select the text below and copy it yourself.';
+    feedbackText.value = text;
+    feedbackText.select();
+  }
+});
+
 // Tell the boot script in index.html that the app started (see the comment there).
 window.strataStarted = true;
