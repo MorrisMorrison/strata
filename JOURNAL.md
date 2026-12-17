@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-18: A tumbleweed
+
+**Fischi again:** likes the new look and asked for more atmosphere, e.g. a tumbleweed rolling left to right along the bottom.
+
+**Yes, but quiet (#21).** Motion near a logic puzzle steals attention, so: one tumbleweed, only on the ground strip far below the board, about 13 s across and then ~30 s of nothing. It spins, skips and kicks up a little dust. Pure CSS (no JS, no timers). With prefers-reduced-motion it never appears, because the global rule switches animation off and it waits off-screen. The ground has `overflow: hidden`, so it can't add a sideways scrollbar.
+
+**Where I'd stop.** More moving things (birds, clouds) would start competing with the board. If anything else is added, it should be still.
+
 ## 2026-12-18: A page that looks like the ground
 
 **Player feedback (Fischi, in German):** the puzzles are nice, but the page should match the game's theme with pictures and icons. Fair: only the board looked like ground; the page around it was plain beige.
