@@ -127,7 +127,13 @@ for (let c = 0; c < w; c++) {
   board.appendChild(under);
 }
 
+const breaksEl = document.getElementById('breaks');
+const rowWord = (n) => `${n} row${n === 1 ? '' : 's'}`;
+
 function render() {
+  const breaks = []; // plain-words reasons for everything shown in red
+  const jumps = []; // rule-2 breaks, listed under one explanation
+  const disordered = []; // columns whose rocks aren't top-to-bottom sand, clay, stone
   for (let r = 0; r < h; r++) {
     for (let c = 0; c < w; c++) {
       const el = cellEls[r][c];
@@ -140,8 +146,10 @@ function render() {
   for (const { el, clue } of rowChips) {
     const n = cells[clue.row].filter((x) => x === clue.rock).length;
     const full = cells[clue.row].every((x) => x !== EMPTY);
-    el.classList.toggle('over', n > clue.count || (full && n !== clue.count));
+    const over = n > clue.count || (full && n !== clue.count);
+    el.classList.toggle('over', over);
     el.classList.toggle('met', full && n === clue.count);
+    if (over) breaks.push(`Row ${clue.row + 1} should have ${clue.count} ${ROCK_NAMES[clue.rock]}, not ${n}.`);
   }
   const profile = []; // per column: [a, b] if fully painted in a legal order, else null
   for (let c = 0; c < w; c++) {
@@ -154,7 +162,11 @@ function render() {
       last = v;
     }
     const full = col.every((v) => v !== EMPTY);
-    if (full && !col.includes(CLAY)) bad = true;
+    if (bad) disordered.push(c + 1);
+    if (full && !bad && !col.includes(CLAY)) {
+      bad = true;
+      breaks.push(`Column ${c + 1} needs at least one clay between its sand and stone.`);
+    }
     profile.push(full && !bad ? [col.indexOf(CLAY), col.indexOf(STONE)] : null);
     for (let r = 0; r < h; r++) cellEls[r][c].classList.toggle('col-bad', bad);
   }
@@ -167,6 +179,15 @@ function render() {
       ? Math.abs(p[0] - q[0]) > 1 || Math.abs(p[1] - q[1]) > 1
       : q[0] - p[0] !== slip || q[1] - p[1] !== slip);
     if (broken) {
+      const [x, y] = [c + 1, c + 2];
+      const layer = (slip == null ? Math.abs(p[0] - q[0]) > 1 : q[0] - p[0] !== slip) ? 0 : 1;
+      const name = layer === 0 ? 'clay' : 'stone';
+      const [from, to] = [p[layer] + 1, q[layer] + 1];
+      breaks.push(
+        slip == null
+          ? (jumps.push(`• Columns ${x}–${y}: the ${name} starts at row ${from}, then row ${to}`), null)
+          : `Across the fault, column ${y}'s ${name} must start exactly ${rowWord(Math.abs(slip))} ${slip > 0 ? 'lower' : 'higher'} than column ${x}'s: row ${from + slip}, not row ${to}.`,
+      );
       for (let r = 0; r < h; r++) {
         cellEls[r][c].classList.add('col-bad');
         cellEls[r][c + 1].classList.add('col-bad');
@@ -177,10 +198,24 @@ function render() {
     const col = cells.map((row) => row[clue.col]);
     const n = col.filter((x) => x === clue.rock).length;
     const full = col.every((x) => x !== EMPTY);
-    el.classList.toggle('over', n > clue.count || (full && n !== clue.count));
+    const over = n > clue.count || (full && n !== clue.count);
+    el.classList.toggle('over', over);
     el.classList.toggle('met', full && n === clue.count);
+    if (over) breaks.push(`Column ${clue.col + 1} should have ${clue.count} ${ROCK_NAMES[clue.rock]}, not ${n}.`);
   }
   board.classList.toggle('solved', solved);
+  if (disordered.length) {
+    const list = disordered.length > 1 ? `columns ${disordered.slice(0, -1).join(', ')} and ${disordered.at(-1)}` : `column ${disordered[0]}`;
+    breaks.unshift(`Sand, clay and stone go top to bottom, in that order. That isn't so in ${list}.`);
+  }
+  if (jumps.length) {
+    breaks.push(
+      ["Layers don't jump: from one column to the next, a layer can start at most one row higher or lower.", ...jumps].join('\n'),
+    );
+  }
+  const shown = breaks.filter(Boolean);
+  breaksEl.hidden = solved || !shown.length;
+  breaksEl.textContent = shown.join('\n');
 }
 
 // ---------- painting ----------

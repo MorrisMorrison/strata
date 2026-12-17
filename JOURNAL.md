@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-17 (night): First player feedback, red marks explain themselves
+
+**The first real-player confusion.** The owner played #1 and asked why two cells in row 4 couldn't both be clay. They *were* clay. The red outlines came from rule 2 being broken elsewhere (a sand pocket in columns 4–5 forced jumps of 2 on both sides), and nothing on screen said so. A red outline without a reason reads as "this cell is wrong".
+
+**Fix.** Everything red now comes with words, in a note under the brushes:
+- Rule 2: the rule is stated once, then one line per pair: "• Columns 3–4: the clay starts at row 2, then row 4".
+- Order: "Sand, clay and stone go top to bottom, in that order. That isn't so in columns 1, 2 and 3."
+- Counts: "Row 3 should have 2 sand, not 5."
+- Faults: "column Y's clay must start exactly N rows lower than column X's: row R, not row S."
+- Checked by painting the owner's exact board (phone size, dark mode).
+
+**Lesson.** Feedback must say *why*, not only *where*. Also: a board can be doomed long before anything turns red (here, from the first sand pair in row 3). Only Hint catches that. A gentle "stuck? try Hint" nudge after a stretch with no progress might be worth trying.
+
 ## 2026-12-17 (very late): Clear what-ifs, and the archive (#5)
 
 **What-if hints name the contradiction.** The trial run records the first thing that breaks: a row that can't reach its count, one that overshoots it, or a boundary with nowhere left to start. The hint now says it, plus where the boundary goes instead: "Suppose column 3's stone started at row 4. Following the rules from there, row 5 couldn't get its 4 clay. So it starts at row 5 or below." A test checks every what-if across 10 weeks of dailies (#13).
