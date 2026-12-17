@@ -20,10 +20,32 @@ export function randomSolution(rng, w, h) {
   }
 }
 
-function makePuzzle(w, h, atoms) {
+/**
+ * Like randomSolution, but with one fault: a crack between column `col` and col+1 where both
+ * boundaries jump by exactly `shift`. Separate function so fault-free puzzles use the RNG
+ * exactly as before (pinned dates must not change).
+ */
+export function randomFaultSolution(rng, w, h) {
+  for (;;) {
+    const col = randInt(rng, 1, w - 3); // a crack with at least two columns on each side
+    const shift = [-2, -1, 1, 2][randInt(rng, 0, 3)];
+    const a = [randInt(rng, 1, h - 2)];
+    const b = [randInt(rng, a[0] + 1, h - 1)];
+    for (let c = 1; c < w; c++) {
+      const step = c - 1 === col ? shift : null;
+      a.push(step == null ? Math.min(h - 2, Math.max(1, a[c - 1] + randInt(rng, -1, 1))) : a[c - 1] + step);
+      b.push(step == null ? Math.min(h - 1, Math.max(2, b[c - 1] + randInt(rng, -1, 1))) : b[c - 1] + step);
+    }
+    const faults = [{ col, shift }];
+    const sol = { a, b };
+    if (isValidSolution(sol, h, faults)) return { solution: sol, faults };
+  }
+}
+
+function makePuzzle(w, h, atoms, faults) {
   const clues = { rows: [], cols: [], samples: [] };
   for (const { kind, clue } of atoms) clues[kind].push(clue);
-  return { w, h, clues };
+  return faults?.length ? { w, h, clues, faults } : { w, h, clues };
 }
 
 /**
@@ -35,7 +57,9 @@ export function generate(seed, opts = {}) {
   const h = opts.h ?? 7;
   const strength = opts.strength ?? PLAIN;
   const rng = mulberry32(seed);
-  const solution = randomSolution(rng, w, h);
+  const faulted = opts.fault ? randomFaultSolution(rng, w, h) : null;
+  const solution = faulted ? faulted.solution : randomSolution(rng, w, h);
+  const faults = faulted?.faults;
   const every = allClues(solution, h);
 
   // Removal order: samples first (few pre-drilled cells), then column clues, then row clues,
@@ -59,10 +83,10 @@ export function generate(seed, opts = {}) {
 
   for (const atom of order) {
     const without = atoms.filter((x) => x !== atom);
-    if (solve(makePuzzle(w, h, without), strength).solved) atoms = without;
+    if (solve(makePuzzle(w, h, without, faults), strength).solved) atoms = without;
   }
 
-  const puzzle = makePuzzle(w, h, atoms);
+  const puzzle = makePuzzle(w, h, atoms, faults);
   const res = solve(puzzle, strength);
   return {
     puzzle,

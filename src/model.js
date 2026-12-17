@@ -31,6 +31,21 @@ export function compatible(p, q) {
   return Math.abs(p[0] - q[0]) <= 1 && Math.abs(p[1] - q[1]) <= 1;
 }
 
+/**
+ * Faults: { col, shift } is a crack between column col and col+1. Everything right of it sits
+ * `shift` rows lower (negative: higher), exactly, instead of rule 2.
+ * Returns the shift between column c and c+1, or null when there's no fault there.
+ */
+export function faultAt(faults, c) {
+  const f = (faults ?? []).find((x) => x.col === c);
+  return f ? f.shift : null;
+}
+
+/** Rule 2 or a fault, for left column pair p and right column pair q. */
+export function linked(p, q, shift) {
+  return shift == null ? compatible(p, q) : q[0] - p[0] === shift && q[1] - p[1] === shift;
+}
+
 /** Turn a solution ({a:[], b:[]}) into a grid of rocks, grid[row][col]. */
 export function solutionGrid(solution, h) {
   const w = solution.a.length;
@@ -44,11 +59,11 @@ export function solutionGrid(solution, h) {
 }
 
 /** Does a solution obey rules 1 and 2? */
-export function isValidSolution(solution, h) {
+export function isValidSolution(solution, h, faults = []) {
   const { a, b } = solution;
   for (let c = 0; c < a.length; c++) {
     if (!(a[c] >= 1 && a[c] < b[c] && b[c] <= h - 1)) return false;
-    if (c > 0 && !compatible([a[c - 1], b[c - 1]], [a[c], b[c]])) return false;
+    if (c > 0 && !linked([a[c - 1], b[c - 1]], [a[c], b[c]], faultAt(faults, c - 1))) return false;
   }
   return true;
 }

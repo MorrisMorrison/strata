@@ -54,6 +54,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 main { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
 
 .board-wrap { position: relative; padding-top: 10px; }
+.board-wrap.has-fault { padding-top: 30px; }
+.board-wrap.has-fault .sky { top: 20px; }
+
+/* A fault: a dashed crack over the gap between two columns, its slip labelled above. */
+.fault {
+  position: absolute; top: 24px; width: 4px;
+  left: calc(var(--fc) * (var(--cell) + 2px) - 3px);
+  height: calc(var(--h) * var(--cell) + (var(--h) - 1) * 2px + 8px);
+  background: repeating-linear-gradient(to bottom, var(--ink) 0 7px, transparent 7px 11px);
+  border-radius: 2px; pointer-events: none;
+}
+.fault-label {
+  position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
+  font-size: 0.85rem; font-weight: 800; white-space: nowrap;
+  padding: 1px 8px; border-radius: 999px; background: var(--ink); color: var(--bg); letter-spacing: 0.04em;
+}
 
 .sky {
   position: absolute; top: 0; left: 0; height: 10px;

@@ -19,8 +19,12 @@ const GOLDEN = {
   '2026-12-24': 'aa33c493',
   '2026-12-27': '7a96ef05', // differs from v1: v1 picked a deep day with no "what if" step
   '2027-01-01': '8916af84',
-  '2027-03-14': 'df5a5d76',
-  '2027-07-04': '585969f1',
+  '2027-01-02': '63848545', // Saturday: no fault
+  // Fault Sundays (from 2027-01-03). Mar 14 and Jul 4 changed when faults were added on
+  // 2026-12-17, long before either was anyone's "today".
+  '2027-01-03': 'bb3803eb',
+  '2027-03-14': '380b7202',
+  '2027-07-04': '702fa480',
   '2028-02-29': '5a86b51c',
 };
 

@@ -1,7 +1,7 @@
 // The play page. Everything here is DOM; puzzle logic lives in the other modules.
 
 import { dailyPuzzle, dateKey } from './daily.js';
-import { solutionGrid, ROCK_NAMES, SAND, CLAY, STONE } from './model.js';
+import { solutionGrid, ROCK_NAMES, SAND, CLAY, STONE, faultAt } from './model.js';
 import { GENERATOR_VERSION } from './generator.js';
 import { nextHint } from './human.js';
 
@@ -52,6 +52,25 @@ function save() {
 // ---------- board ----------
 const board = document.getElementById('board');
 board.parentElement.style.setProperty('--w', w);
+board.parentElement.style.setProperty('--h', h);
+// Faults: a dashed crack between two columns, with the slip shown above it.
+for (const f of puzzle.faults ?? []) {
+  const wrap = board.parentElement;
+  wrap.classList.add('has-fault');
+  const crack = document.createElement('div');
+  crack.className = 'fault';
+  crack.style.setProperty('--fc', f.col + 1);
+  crack.setAttribute('role', 'img');
+  crack.setAttribute(
+    'aria-label',
+    `Fault between columns ${f.col + 1} and ${f.col + 2}: the right side is ${Math.abs(f.shift)} row${Math.abs(f.shift) > 1 ? 's' : ''} ${f.shift > 0 ? 'lower' : 'higher'}`,
+  );
+  const label = document.createElement('span');
+  label.className = 'fault-label';
+  label.textContent = `${f.shift > 0 ? '↓' : '↑'}${Math.abs(f.shift)}`;
+  crack.appendChild(label);
+  wrap.appendChild(crack);
+}
 const cellEls = [];
 const rowChips = []; // {el, clue}
 const colChips = [];
@@ -129,11 +148,15 @@ function render() {
     profile.push(full && !bad ? [col.indexOf(CLAY), col.indexOf(STONE)] : null);
     for (let r = 0; r < h; r++) cellEls[r][c].classList.toggle('col-bad', bad);
   }
-  // Rule 2: neighbouring finished columns whose boundaries jump more than one row.
+  // Rule 2 (or a fault's exact slip) between neighbouring finished columns.
   for (let c = 0; c + 1 < w; c++) {
     const p = profile[c];
     const q = profile[c + 1];
-    if (p && q && (Math.abs(p[0] - q[0]) > 1 || Math.abs(p[1] - q[1]) > 1)) {
+    const slip = faultAt(puzzle.faults, c);
+    const broken = p && q && (slip == null
+      ? Math.abs(p[0] - q[0]) > 1 || Math.abs(p[1] - q[1]) > 1
+      : q[0] - p[0] !== slip || q[1] - p[1] !== slip);
+    if (broken) {
       for (let r = 0; r < h; r++) {
         cellEls[r][c].classList.add('col-bad');
         cellEls[r][c + 1].classList.add('col-bad');
@@ -254,7 +277,7 @@ function checkWin() {
   setTimeout(showWin, 450);
 }
 
-const level = daily.strength === 'plain' ? 'Gentle' : 'Deep';
+const level = (daily.strength === 'plain' ? 'Gentle' : 'Deep') + (puzzle.faults ? ' · Fault' : '');
 
 function recordStats() {
   try {
@@ -295,9 +318,15 @@ const pretty = new Date(key + 'T12:00:00').toLocaleDateString(undefined, { weekd
 document.getElementById('meta').textContent = `#${daily.number} · ${pretty} · ${level}`;
 const help = document.getElementById('help');
 document.getElementById('help-btn').addEventListener('click', () => help.showModal());
-if (!localStorage.getItem('strata:seen-help')) {
+document.getElementById('rule-fault').hidden = !puzzle.faults;
+// Show the rules the first time, and again the first time a player meets a fault.
+const helpKey = puzzle.faults ? 'strata:seen-fault-help' : 'strata:seen-help';
+if (!localStorage.getItem(helpKey)) {
   help.showModal();
-  try { localStorage.setItem('strata:seen-help', '1'); } catch { /* ignore */ }
+  try {
+    localStorage.setItem(helpKey, '1');
+    localStorage.setItem('strata:seen-help', '1');
+  } catch { /* ignore */ }
 }
 
 render();
