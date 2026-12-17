@@ -7,6 +7,8 @@ A small daily logic puzzle. You look at a slice of ground from the side and work
 3. **Clues** give how many cells of a rock a row holds, or how thick a rock is in a column. Ringed cells are core samples: already known.
 4. **Faults (Sundays, from 3 Jan 2027).** A dashed crack where everything on the right has slipped by exactly the number shown.
 
+Can't wait for tomorrow? The calendar button has every past day plus unlimited practice puzzles (Gentle, Deep, Fault).
+
 **Play:** https://morrismorrison.github.io/strata/
 
 Every puzzle has exactly one answer and can be solved without guessing. That's proven by the solver when the puzzle is generated. Mon–Wed are gentle; Thu–Sun need a little "what if" reasoning.

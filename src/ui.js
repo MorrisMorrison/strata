@@ -1,6 +1,6 @@
 // The play page. Everything here is DOM; puzzle logic lives in the other modules.
 
-import { dailyPuzzle, dateKey, EPOCH, puzzleNumber, strengthFor, hasFault } from './daily.js';
+import { dailyPuzzle, practicePuzzle, PRACTICE_KINDS, dateKey, EPOCH, puzzleNumber, strengthFor, hasFault } from './daily.js';
 import { solutionGrid, ROCK_NAMES, SAND, CLAY, STONE, faultAt } from './model.js';
 import { GENERATOR_VERSION } from './generator.js';
 import { nextHint } from './human.js';
@@ -15,12 +15,16 @@ const today = fakeToday ?? dateKey();
 const asked = params.get('date') ?? '';
 const key =
   /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked >= EPOCH && (asked <= today || isLocalHost) ? asked : today;
-const fromArchive = key !== today;
-const daily = dailyPuzzle(key);
+// ?practice=<kind>-<seed> plays an extra puzzle outside the daily calendar.
+const practiceMatch = /^(gentle|deep|fault)-(\d{1,9})$/.exec(params.get('practice') ?? '');
+const practice = practiceMatch ? { kind: practiceMatch[1], seed: +practiceMatch[2] } : null;
+const fromArchive = !!practice || key !== today; // neither counts towards the streak
+const daily = practice ? practicePuzzle(practice.kind, practice.seed) : dailyPuzzle(key);
 const { puzzle, solution } = daily;
 const { w, h, clues } = puzzle;
 const answer = solutionGrid(solution, h);
-const storeKey = `strata:v${GENERATOR_VERSION}:${key}`;
+// Practice keeps one save slot (the puzzle in progress), so old practice boards don't pile up.
+const storeKey = practice ? 'strata:practice' : `strata:v${GENERATOR_VERSION}:${key}`;
 
 // ---------- state ----------
 const locked = Array.from({ length: h }, (_, r) => Array(w).fill(r === 0 || r === h - 1));
@@ -50,6 +54,7 @@ if (saved) {
 function load() {
   try {
     const v = JSON.parse(localStorage.getItem(storeKey));
+    if (practice && v?.id !== daily.key) return null;
     return v && Array.isArray(v.cells) && v.cells.length === h ? v : null;
   } catch {
     return null;
@@ -57,7 +62,7 @@ function load() {
 }
 function save() {
   try {
-    localStorage.setItem(storeKey, JSON.stringify({ cells, elapsed, solved, hints: hintsUsed, touched, first }));
+    localStorage.setItem(storeKey, JSON.stringify({ id: daily.key, cells, elapsed, solved, hints: hintsUsed, touched, first }));
   } catch { /* storage full or blocked: play on without saving */ }
 }
 
@@ -346,6 +351,11 @@ function checkWin() {
 }
 
 const level = (daily.strength === 'plain' ? 'Gentle' : 'Deep') + (puzzle.faults ? ' · Fault' : '');
+const title = practice ? 'practice' : `#${daily.number}`;
+const practiceUrl = (kind) => {
+  const dev = fakeToday ? `&today=${fakeToday}` : '';
+  return `?practice=${kind}-${Math.floor(Math.random() * 1e9)}${dev}`;
+};
 
 function recordStats() {
   try {
@@ -365,7 +375,7 @@ function showWin() {
   const again = first && (first.elapsed !== elapsed || first.hints !== hintsUsed);
   document.getElementById('win-text').textContent = again
     ? `Solved again in ${fmt(elapsed)}${hintNote()}. First time: ${fmt(first.elapsed)}${hintNote(first.hints)}.`
-    : `Strata #${daily.number} (${level}) in ${fmt(elapsed)}${hintNote()}.`;
+    : `Strata ${title} (${level}) in ${fmt(elapsed)}${hintNote()}.`;
   try {
     const s = JSON.parse(localStorage.getItem('strata:stats'));
     if (s) document.getElementById('win-stats').textContent = `Solved ${s.solved} · streak ${s.streak} · best ${s.best}`;
@@ -377,7 +387,7 @@ document.getElementById('share-btn').addEventListener('click', async (e) => {
   // Spoiler-free: the shape of the land isn't shared, only the day and the time.
   // The share line is always the first solve.
   const { elapsed: t, hints: n } = first ?? { elapsed, hints: hintsUsed };
-  const text = `Strata #${daily.number} · ${level} · ${fmt(t)}${n ? ` · ${n} hint${n > 1 ? 's' : ''}` : ''} ⛰️`;
+  const text = `Strata ${title} · ${level} · ${fmt(t)}${n ? ` · ${n} hint${n > 1 ? 's' : ''}` : ''} ⛰️`;
   try {
     await navigator.clipboard.writeText(text);
     e.target.textContent = 'Copied';
@@ -388,7 +398,19 @@ document.getElementById('share-btn').addEventListener('click', async (e) => {
 
 // ---------- header, help ----------
 const pretty = new Date(key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-document.getElementById('meta').textContent = `#${daily.number} · ${pretty} · ${level}`;
+document.getElementById('meta').textContent = practice ? `Practice · ${level}` : `#${daily.number} · ${pretty} · ${level}`;
+if (practice) {
+  // After solving a practice puzzle, offer the next one of the same kind.
+  const next = document.getElementById('practice-next');
+  next.href = practiceUrl(practice.kind);
+  next.hidden = false;
+  document.getElementById('win-stats').hidden = true;
+  document.getElementById('share-btn').hidden = true; // a random practice puzzle isn't worth sharing
+}
+for (const a of document.querySelectorAll('[data-practice]')) {
+  a.addEventListener('click', () => (a.href = practiceUrl(a.dataset.practice)));
+  a.href = practiceUrl(a.dataset.practice);
+}
 document.getElementById('today-link').hidden = !fromArchive;
 
 // ---------- archive ----------
