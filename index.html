@@ -50,13 +50,6 @@
   </main>
 
   <footer class="ground" aria-hidden="true">
-    <div class="tumbleweed"><div class="tw-hop"><svg class="tw-ball" viewBox="0 0 40 40">
-      <g fill="none" stroke-linecap="round">
-        <circle cx="20" cy="20" r="16" stroke="#9a7546" stroke-width="2"/>
-        <path d="M6 16c8-6 20-7 28 2M8 27c7 4 18 4 25-4M13 6c-3 10-1 22 6 29M27 6c4 9 3 21-4 29M5 21c10 1 21-3 30-9M9 9c9 6 15 15 20 26" stroke="#b08a57" stroke-width="1.6"/>
-        <path d="M11 13c6 1 12 6 15 13M14 30c2-7 8-13 15-15M18 9c1 6-1 13-6 18" stroke="#c9a46e" stroke-width="1.3"/>
-      </g>
-    </svg></div><div class="tw-dust"></div></div>
     <svg viewBox="0 0 1200 160" preserveAspectRatio="xMidYMin slice">
       <path class="g-sand" d="M0 46C150 30 300 58 450 44S750 30 900 46 1100 56 1200 40V160H0Z"/>
       <path class="g-clay" d="M0 82C200 70 350 96 520 84S820 66 980 82 1150 92 1200 78V160H0Z"/>
@@ -72,6 +65,27 @@
         <path d="M1040 55q-2-7-6-11M1040 55q0-8 1-13M1040 55q3-6 7-9"/>
         <path d="M455 45q-2-7-6-10M455 45q1-8 2-13M455 45q3-6 7-8"/>
         <path d="M770 39q-2-7-6-10M770 39q1-8 2-12"/>
+      </g>
+      <!-- The tumbleweed rolls along the sand's top edge (the same curve as .g-sand), so it touches
+           the ground at every screen width. ~16 s across, then ~29 s of quiet. -->
+      <g class="tw">
+        <g transform="translate(0 -11)">
+          <ellipse class="tw-dust" cx="-15" cy="11" rx="9" ry="3" opacity="0">
+            <animate attributeName="opacity" values="0;0;0.5;0" keyTimes="0;0.5;0.62;1" dur="1.2s" repeatCount="indefinite"/>
+          </ellipse>
+          <g>
+            <animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0;0 -2;0 0" keyTimes="0;0.3;0.55;0.75;1" dur="1.2s" repeatCount="indefinite"/>
+            <g>
+              <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.1s" repeatCount="indefinite"/>
+              <g fill="none" stroke-linecap="round" transform="translate(-15 -15) scale(0.75)">
+                <circle cx="20" cy="20" r="16" stroke="#9a7546" stroke-width="2.4"/>
+                <path d="M6 16c8-6 20-7 28 2M8 27c7 4 18 4 25-4M13 6c-3 10-1 22 6 29M27 6c4 9 3 21-4 29M5 21c10 1 21-3 30-9M9 9c9 6 15 15 20 26" stroke="#b08a57" stroke-width="1.9"/>
+                <path d="M11 13c6 1 12 6 15 13M14 30c2-7 8-13 15-15M18 9c1 6-1 13-6 18" stroke="#c9a46e" stroke-width="1.6"/>
+              </g>
+            </g>
+          </g>
+        </g>
+        <animateMotion path="M-40 46L0 46C150 30 300 58 450 44S750 30 900 46 1100 56 1200 40L1240 40" keyPoints="0;0;1;1" keyTimes="0;0.11;0.47;1" calcMode="linear" dur="45s" repeatCount="indefinite"/>
       </g>
     </svg>
   </footer>
