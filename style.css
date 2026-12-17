@@ -80,6 +80,12 @@ h1 { font-size: 1.6rem; margin: 0; letter-spacing: 0.02em; font-weight: 750; dis
 .top-actions { display: flex; gap: 10px; align-items: center; }
 .timer { font-variant-numeric: tabular-nums; color: var(--muted); }
 .icon-btn { display: inline-grid; place-items: center; }
+.pill-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 10px;
+  border-radius: 999px; border: 1.5px solid var(--line); background: var(--empty); color: var(--ink);
+  font: inherit; font-weight: 650; font-size: 0.92rem;
+}
+.pill-btn:hover { border-color: var(--accent); }
 .today-link { font-size: 0.85rem; color: var(--accent); }
 
 .code-row { margin: 10px 0 6px; padding: 10px 12px; border-radius: 12px; background: var(--empty); }
