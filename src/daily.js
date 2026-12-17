@@ -71,9 +71,20 @@ export function hasFault(key) {
 
 export function dailyPuzzle(key) {
   const strength = strengthFor(key);
-  const fault = hasFault(key);
-  const v2 = key >= SELECTION_V2_FROM;
-  const base = hashString(`strata:v${GENERATOR_VERSION}:${key}`);
+  const best = select(hashString(`strata:v${GENERATOR_VERSION}:${key}`), strength, hasFault(key), key >= SELECTION_V2_FROM);
+  return { ...best, key, number: puzzleNumber(key), strength };
+}
+
+// Practice: unlimited extra puzzles, chosen exactly like today's dailies but from their own seed space,
+// so they never repeat or reveal a daily. kind is 'gentle', 'deep' or 'fault'.
+export const PRACTICE_KINDS = ['gentle', 'deep', 'fault'];
+export function practicePuzzle(kind, seed) {
+  const strength = kind === 'gentle' ? PLAIN : LOOKAHEAD;
+  const best = select(hashString(`strata:practice:v${GENERATOR_VERSION}:${kind}:${seed}`), strength, kind === 'fault', true);
+  return { ...best, key: `practice-${kind}-${seed}`, number: null, strength, kind, seed };
+}
+
+function select(base, strength, fault, v2) {
   const deepV2 = v2 && strength === LOOKAHEAD;
   const tries = deepV2 ? DEEP_CANDIDATES_V2 : CANDIDATES;
   let best = null;
@@ -84,5 +95,5 @@ export function dailyPuzzle(key) {
     if (deepV2 && s > -3 - 0.5 * g.stats.samples - 0.01) break; // within one what-if of the target: good enough
   }
   const { s, ...rest } = best;
-  return { ...rest, key, number: puzzleNumber(key), strength };
+  return rest;
 }

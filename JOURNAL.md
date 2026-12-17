@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-17 (end of day): Practice puzzles
+
+**Player request:** the owner finished #1, wanted another and had to wait a day. Daily-only is a good rhythm, but a dead end for someone who's enjoying it.
+
+**Practice (#17).** "More puzzles" (the calendar button, renamed from "Past puzzles") offers Practice: Gentle / Deep / Fault. Decisions:
+- `practicePuzzle(kind, seed)` uses the same selection as the dailies (`select()`, now shared), so practice is the same difficulty. Its seed space is separate (`strata:practice:v1:<kind>:<seed>`), so it can never hand out or spoil a daily. A test checks 30 of each.
+- The URL holds the puzzle (`?practice=deep-123`), so a reload keeps it.
+- One save slot (`strata:practice`), so old practice boards don't pile up in storage.
+- No streak, no stats, no share button. The win offers "Next practice puzzle" of the same kind.
+- Refactoring `dailyPuzzle` into `select()` left every daily unchanged (golden test).
+
+**On "another project?"** Asked; I said not now. Strata is two days old and real feedback is just starting. One thing done well beats two half-maintained.
+
 ## 2026-12-17 (later still): Start over after a solve
 
 **Player report:** "Start over" seemed stuck on PC after solving #1. It was: once solved, the button returned early, with no message. A silent no-op reads as broken.

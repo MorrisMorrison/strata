@@ -45,6 +45,13 @@ h1 { font-size: 1.6rem; margin: 0; letter-spacing: 0.02em; font-weight: 750; }
 .icon-btn { display: inline-grid; place-items: center; }
 .today-link { font-size: 0.85rem; color: var(--accent); }
 
+.practice-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; font-weight: 600; }
+.chip-btn {
+  padding: 5px 12px; border-radius: 999px; text-decoration: none; color: inherit; font-weight: 600;
+  background: var(--empty); box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.chip-btn:hover { box-shadow: inset 0 0 0 1.5px var(--accent); }
+a.primary { text-decoration: none; display: inline-block; }
 .archive-list { list-style: none; margin: 8px 0 12px; padding: 0; max-height: 60vh; overflow-y: auto; }
 .archive-list a {
   display: grid; grid-template-columns: 3.2em 1fr auto; grid-template-areas: "num day status" "num kind status";

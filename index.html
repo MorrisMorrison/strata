@@ -18,7 +18,7 @@
     </div>
     <div class="top-actions">
       <span class="timer" id="timer" aria-label="Time">0:00</span>
-      <button class="icon-btn" id="archive-btn" aria-label="Past puzzles">
+      <button class="icon-btn" id="archive-btn" aria-label="More puzzles">
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       </button>
       <button class="icon-btn" id="help-btn" aria-label="How to play">?</button>
@@ -62,8 +62,14 @@
   </dialog>
 
   <dialog id="archive">
-    <h2>Past puzzles</h2>
-    <p class="small">Play any day since #1. These don't count towards your streak.</p>
+    <h2>More puzzles</h2>
+    <p class="small">Play any day since #1, or a practice puzzle. Neither counts towards your streak.</p>
+    <div class="practice-row">
+      <span>Practice:</span>
+      <a class="chip-btn" data-practice="gentle" href="#">Gentle</a>
+      <a class="chip-btn" data-practice="deep" href="#">Deep</a>
+      <a class="chip-btn" data-practice="fault" href="#">Fault</a>
+    </div>
     <ol class="archive-list" id="archive-list"></ol>
     <form method="dialog"><button class="text-btn">Close</button></form>
   </dialog>
@@ -74,6 +80,7 @@
     <p class="small" id="win-stats"></p>
     <div class="win-actions">
       <button class="primary" id="share-btn">Copy result</button>
+      <a class="primary" id="practice-next" href="#" hidden>Next practice puzzle</a>
       <form method="dialog"><button class="text-btn">Close</button></form>
     </div>
     <p class="small">A new slice of ground every day.</p>
