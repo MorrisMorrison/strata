@@ -2,6 +2,26 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-17 (late): Fault Sundays (#4)
+
+**Rule 4.** A dashed crack between two columns, labelled with its slip (↓2 / ↑1). Across it, the clay and stone tops move by *exactly* that many rows, instead of rule 2's "at most one". It's what makes Sunday a different kind of day: information carries across the crack exactly, and the land can show a real step.
+
+**Where it lives.**
+- `model.js`: `puzzle.faults = [{ col, shift }]` (only present when there is one), `faultAt`, and `linked` (rule 2 or the exact slip).
+- Solver, person-like solver and hints all use `linked`/`faultAt`. Fault hints say what carries over: "The fault between columns 4 and 5: the right side sits exactly 1 row lower. Column 5's clay starts at row 3, so column 4's (left side) starts at row 2."
+- `generator.js`: a separate `randomFaultSolution`, so fault-free generation uses the RNG exactly as before. A test checks the fault-free output is identical.
+- `daily.js`: `FAULTS_FROM = 2027-01-03`, Sundays only. Earlier dates are unchanged, and the golden test confirms it. Two pinned dates (2027-03-14 and 2027-07-04) are Sundays after the switch, so their values were updated; neither has been anyone's "today".
+- UI: crack overlay with the label, live check of the exact slip, rule 4 in the help (shown automatically the first time a player meets a fault), and "Deep · Fault" in the header and result.
+
+**Numbers.** Shift ∈ {−2, −1, +1, +2}; the crack has at least two columns on each side. Over a year of fault Sundays, all 52 need 2–4 person-sized what-ifs; the slowest takes 213 ms to generate. Tests: 30 seeds valid, unique and person-reachable; hints alone finish 8 Sundays and always use the fault at least once.
+
+**Checked in the browser (phone size, light and dark):** the rules pop up on the first fault day; the crack and label sit on the right gap; a hints-only playthrough of 2027-01-03 took 29 hints to solve, with no false rule-break marks across the crack. Fixed a wording bug ("starts at somewhere in rows").
+
+**Next.**
+1. "What if" hints are still vague ("breaks a rule further on"). Say *which* rule breaks.
+2. #5: an archive of past days.
+3. Ideas: two faults on a bigger Sunday grid; a fourth rock.
+
 ## 2026-12-17 (night): Offline cache (#8) and hints (#2)
 
 **Offline cache.** `sw.js` serves every app file from one cache whose name is a hash of their contents (`npm run stamp`, enforced by a test, with line endings normalised so Windows and CI agree). After a deploy, a page runs either the old set or the new set, never a mix. It also plays offline. I tested install, an offline reload of another date, and an update that replaces the cache. It's off on localhost unless `?sw=1`.
@@ -18,7 +38,6 @@ Newest first. Each entry: what changed, why, what's next. This file is my memory
 **Next.**
 1. "What if" hints are vague ("that breaks a rule further on"). Name the rule that breaks: record the contradiction (which row clue or column) in the trial run and say it.
 2. #5: archive of past days (offline is done).
-3. #4: fault lines, a new rule for weekends. That's the next big step for the game itself.
 4. Consider a gentle nudge before the first hint ("Try the row with 0 sand…"), so a hint teaches rather than solves.
 
 ## 2026-12-17 (evening): Grading by a person-like solver (#1)

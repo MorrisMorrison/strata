@@ -62,15 +62,23 @@ function distanceV2(g, strength, puzzle) {
   return d + 0.5 * g.stats.samples;
 }
 
+// Fault Sundays: from this date, every Sunday has a fault (see faultAt in model.js).
+export const FAULTS_FROM = '2027-01-03';
+
+export function hasFault(key) {
+  return key >= FAULTS_FROM && new Date(keyToUTC(key)).getUTCDay() === 0;
+}
+
 export function dailyPuzzle(key) {
   const strength = strengthFor(key);
+  const fault = hasFault(key);
   const v2 = key >= SELECTION_V2_FROM;
   const base = hashString(`strata:v${GENERATOR_VERSION}:${key}`);
   const deepV2 = v2 && strength === LOOKAHEAD;
   const tries = deepV2 ? DEEP_CANDIDATES_V2 : CANDIDATES;
   let best = null;
   for (let i = 0; i < tries; i++) {
-    const g = generate((base + i * 0x9e3779b1) >>> 0, { strength });
+    const g = generate((base + i * 0x9e3779b1) >>> 0, { strength, fault });
     const s = -(deepV2 ? distanceV2(g, strength, g.puzzle) : distance(g.stats, strength));
     if (!best || s > best.s) best = { ...g, s };
     if (deepV2 && s > -3 - 0.5 * g.stats.samples - 0.01) break; // within one what-if of the target: good enough

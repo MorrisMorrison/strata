@@ -4,7 +4,7 @@
 // starts somewhere between row 2 and 4". So each column tracks only a ∈ [aLo, aHi] and
 // b ∈ [bLo, bHi] and narrows them with simple, explainable steps. Each step records why.
 
-import { SAND, CLAY, STONE, ROCK_NAMES } from './model.js';
+import { SAND, CLAY, STONE, ROCK_NAMES, faultAt } from './model.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -105,11 +105,32 @@ function propagateHuman(puzzle, cols, { maxSteps = 10000, givens = true, painted
       tighten(c, 'aHi', s.bHi - 1, 'order', `Column ${c + 1}: right above the stone there's always at least one clay.`);
     }
 
-    // Slope: neighbours are within one row.
+    // Slope: neighbours are within one row. Across a fault: exactly the fault's shift.
     for (let c = 0; c < w; c++) {
       for (const n of [c - 1, c + 1]) {
         if (n < 0 || n >= w) continue;
         const s = cols[n];
+        // Shift from column n to column c (positive: c sits lower).
+        const fault = n < c ? faultAt(puzzle.faults, n) : faultAt(puzzle.faults, c);
+        if (fault != null) {
+          const d = n < c ? fault : -fault;
+          const side = n < c ? 'right' : 'left';
+          const how = Math.abs(fault) === 1 ? '1 row' : `${Math.abs(fault)} rows`;
+          const dir = fault > 0 ? 'lower' : 'higher';
+          const crack = `The fault between columns ${Math.min(c, n) + 1} and ${Math.max(c, n) + 1}: the right side sits exactly ${how} ${dir}`;
+          const exact = (x, lo, hi) => {
+            const at = lo === hi ? `starts at row ${lo + 1}` : `starts somewhere in rows ${lo + 1}–${hi + 1}`;
+            const us = lo === hi ? `at row ${lo + d + 1}` : `somewhere in rows ${lo + d + 1}–${hi + d + 1}`;
+            return `${crack}. Column ${n + 1}'s ${x} ${at}, so column ${c + 1}'s (${side} side) starts ${us}.`;
+          };
+          const clayWhy = exact('clay', s.aLo, s.aHi);
+          const stoneWhy = exact('stone', s.bLo, s.bHi);
+          tighten(c, 'aLo', s.aLo + d, 'fault', clayWhy);
+          tighten(c, 'aHi', s.aHi + d, 'fault', clayWhy);
+          tighten(c, 'bLo', s.bLo + d, 'fault', stoneWhy);
+          tighten(c, 'bHi', s.bHi + d, 'fault', stoneWhy);
+          continue;
+        }
         // Rows are 1-based in text. "Below" = a higher row number.
         const lay = (x, lo, hi, side) => {
           const them = lo === hi ? `starts at row ${lo + 1}` : side === 'lo' ? `starts at row ${lo + 1} or below` : `starts at row ${hi + 1} or above`;

@@ -2,7 +2,7 @@
 // `solve` uses only human-style deductions; `countSolutions` is an independent
 // brute-force check used by the tests and the generator's safety net.
 
-import { columnPairs, rockAt, thickness, compatible } from './model.js';
+import { columnPairs, rockAt, thickness, linked, faultAt } from './model.js';
 
 export const PLAIN = 'plain';
 export const LOOKAHEAD = 'lookahead';
@@ -41,8 +41,8 @@ export function propagate(puzzle, startDomains) {
       const before = domains[c].length;
       domains[c] = domains[c].filter(
         (p) =>
-          (c === 0 || domains[c - 1].some((q) => compatible(p, q))) &&
-          (c === w - 1 || domains[c + 1].some((q) => compatible(p, q))),
+          (c === 0 || domains[c - 1].some((q) => linked(q, p, faultAt(puzzle.faults, c - 1)))) &&
+          (c === w - 1 || domains[c + 1].some((q) => linked(p, q, faultAt(puzzle.faults, c)))),
       );
       if (domains[c].length === 0) return { domains, ok: false, rounds };
       if (domains[c].length !== before) changed = true;
