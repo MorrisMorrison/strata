@@ -163,6 +163,11 @@ main { display: flex; flex-direction: column; align-items: center; gap: 14px; wi
 
 .tools { display: flex; gap: 18px; }
 
+.breaks {
+  margin: 0; max-width: min(420px, 100%); padding: 10px 14px; border-radius: 10px;
+  font-size: 0.92rem; line-height: 1.5; text-align: left; white-space: pre-line;
+  background: var(--empty); box-shadow: inset 3px 0 0 var(--bad);
+}
 .hint {
   margin: 0; max-width: min(420px, 100%); padding: 10px 14px; border-radius: 10px;
   background: var(--empty); box-shadow: inset 0 0 0 1.5px var(--accent);

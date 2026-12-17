@@ -3,7 +3,7 @@
 //
 // VERSION is a hash of the files below, written by `npm run stamp`. A test fails if it's stale,
 // so every change to an asset ships with a new version. Don't edit it by hand.
-const VERSION = 'strata-eb5fa558';
+const VERSION = 'strata-8f5800bc';
 const ASSETS = [
   './',
   'index.html',
