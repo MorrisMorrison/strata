@@ -296,6 +296,7 @@ setBrush(CLAY);
 function undo() {
   if (solved || !undoStack.length) return;
   cells = undoStack.pop();
+  clearHint();
   render();
   save();
 }
@@ -322,6 +323,7 @@ resetBtn.addEventListener('click', () => {
   if (!confirm('Clear the grid and start over?')) return;
   undoStack.push(cells.map((row) => row.slice()));
   for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (!locked[r][c]) cells[r][c] = EMPTY;
+  clearHint();
   render();
   save();
 });
@@ -475,11 +477,16 @@ function clearHint() {
 }
 document.getElementById('hint-btn').addEventListener('click', () => {
   if (solved) return;
+  // Pressing Hint again before changing anything shows the same hint: that doesn't count twice.
+  const repeat = !hintEl.hidden;
   clearHint();
   const hint = nextHint(puzzle, cells, answer);
-  if (hint.kind === 'step') {
+  // Any real help counts: the next step, and "something in column N isn't right".
+  if (hint.kind !== 'none' && !repeat) {
     hintsUsed++;
     save();
+  }
+  if (hint.kind === 'step') {
     for (const [r, c] of hint.cells) cellEls[r][c].classList.add('hinted');
   } else if (hint.kind === 'mistake') {
     for (let r = 0; r < h; r++) cellEls[r][hint.col].classList.add('hint-col');
