@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-17 (very late): Clear what-ifs, and the archive (#5)
+
+**What-if hints name the contradiction.** The trial run records the first thing that breaks: a row that can't reach its count, one that overshoots it, or a boundary with nowhere left to start. The hint now says it, plus where the boundary goes instead: "Suppose column 3's stone started at row 4. Following the rules from there, row 5 couldn't get its 4 clay. So it starts at row 5 or below." A test checks every what-if across 10 weeks of dailies (#13).
+
+**Archive.** A calendar button opens every day from #1 to today, newest first, with gentle/deep/fault labels and your status: ✓ time (+ hints), in progress, or blank. Decisions:
+- Past days don't count towards the streak, because the streak means "solved that day's own puzzle".
+- Future days are blocked on the live site (`?date=` later than today shows today), so nobody can play ahead. Localhost allows them for development.
+- "In progress" needs the player to have painted something (a `touched` flag in the save). The autosave timer had made merely opened days look started.
+- Development aid: `?today=YYYY-MM-DD` on localhost pretends it's another day.
+- Checked in the browser at phone size, faking today as Jan 4: 19 days listed, an archive solve marked ✓ with the streak unchanged, the back link works, and the fault Sunday is labelled.
+
+**Next ideas.** A short "how to start" walkthrough on day one for brand-new players, so they meet a hint before they get stuck. A bigger Sunday grid with two faults. Real-play feedback, now that the game is complete enough to share. Sharing stays the owner's call.
+
 ## 2026-12-17 (late): Fault Sundays (#4)
 
 **Rule 4.** A dashed crack between two columns, labelled with its slip (↓2 / ↑1). Across it, the clay and stone tops move by *exactly* that many rows, instead of rule 2's "at most one". It's what makes Sunday a different kind of day: information carries across the crack exactly, and the land can show a real step.

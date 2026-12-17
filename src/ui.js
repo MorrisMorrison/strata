@@ -1,13 +1,21 @@
 // The play page. Everything here is DOM; puzzle logic lives in the other modules.
 
-import { dailyPuzzle, dateKey } from './daily.js';
+import { dailyPuzzle, dateKey, EPOCH, puzzleNumber, strengthFor, hasFault } from './daily.js';
 import { solutionGrid, ROCK_NAMES, SAND, CLAY, STONE, faultAt } from './model.js';
 import { GENERATOR_VERSION } from './generator.js';
 import { nextHint } from './human.js';
 
 const EMPTY = -1;
 const params = new URLSearchParams(location.search);
-const key = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : dateKey();
+const isLocalHost = ['localhost', '127.0.0.1'].includes(location.hostname);
+// Development only: ?today=YYYY-MM-DD pretends it's another day (for testing the archive and streaks).
+const fakeToday = isLocalHost && /^\d{4}-\d{2}-\d{2}$/.test(params.get('today') ?? '') ? params.get('today') : null;
+const today = fakeToday ?? dateKey();
+// ?date= plays a past day from the archive. Future days only on localhost (for development).
+const asked = params.get('date') ?? '';
+const key =
+  /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked >= EPOCH && (asked <= today || isLocalHost) ? asked : today;
+const fromArchive = key !== today;
 const daily = dailyPuzzle(key);
 const { puzzle, solution } = daily;
 const { w, h, clues } = puzzle;
@@ -23,6 +31,7 @@ for (const s of clues.samples) {
 }
 let elapsed = 0;
 let hintsUsed = 0;
+let touched = false; // has the player painted anything yet (for the archive's "in progress")
 let solved = false;
 let brush = CLAY;
 const undoStack = [];
@@ -33,6 +42,7 @@ if (saved) {
   elapsed = saved.elapsed ?? 0;
   solved = !!saved.solved;
   hintsUsed = saved.hints ?? 0;
+  touched = !!saved.touched;
 }
 
 function load() {
@@ -45,7 +55,7 @@ function load() {
 }
 function save() {
   try {
-    localStorage.setItem(storeKey, JSON.stringify({ cells, elapsed, solved, hints: hintsUsed }));
+    localStorage.setItem(storeKey, JSON.stringify({ cells, elapsed, solved, hints: hintsUsed, touched }));
   } catch { /* storage full or blocked: play on without saving */ }
 }
 
@@ -182,6 +192,7 @@ function paintAt(el) {
   const c = +el.dataset.c;
   if (locked[r][c] || cells[r][c] === painting) return;
   cells[r][c] = painting;
+  touched = true;
   clearHint();
   render();
 }
@@ -282,7 +293,7 @@ const level = (daily.strength === 'plain' ? 'Gentle' : 'Deep') + (puzzle.faults 
 function recordStats() {
   try {
     const s = JSON.parse(localStorage.getItem('strata:stats')) ?? { solved: 0, streak: 0, best: 0, last: null };
-    if (s.last === key) return;
+    if (fromArchive || s.last === key) return; // the streak only counts each day's own puzzle
     const prev = new Date(key + 'T12:00:00');
     prev.setDate(prev.getDate() - 1);
     s.streak = s.last === dateKey(prev) ? s.streak + 1 : 1;
@@ -316,6 +327,43 @@ document.getElementById('share-btn').addEventListener('click', async (e) => {
 // ---------- header, help ----------
 const pretty = new Date(key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 document.getElementById('meta').textContent = `#${daily.number} · ${pretty} · ${level}`;
+document.getElementById('today-link').hidden = !fromArchive;
+
+// ---------- archive ----------
+const archive = document.getElementById('archive');
+const fmtDay = (k) => new Date(k + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+function dayStatus(k) {
+  try {
+    const v = JSON.parse(localStorage.getItem(`strata:v${GENERATOR_VERSION}:${k}`));
+    if (!v) return { text: '', cls: '' };
+    if (v.solved) return { text: `✓ ${fmt(v.elapsed ?? 0)}${v.hints ? ` · ${v.hints} hint${v.hints > 1 ? 's' : ''}` : ''}`, cls: 'done' };
+    if (v.touched) return { text: 'in progress', cls: 'started' };
+    return { text: '', cls: '' };
+  } catch {
+    return { text: '', cls: '' };
+  }
+}
+function buildArchive() {
+  const list = document.getElementById('archive-list');
+  list.textContent = '';
+  const d = new Date(today + 'T12:00:00');
+  for (let k = today; k >= EPOCH; d.setDate(d.getDate() - 1), k = dateKey(d)) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    const dev = fakeToday ? `today=${fakeToday}` : '';
+    a.href = k === today ? `./${dev ? `?${dev}` : ''}` : `?date=${k}${dev ? `&${dev}` : ''}`;
+    if (k === key) a.setAttribute('aria-current', 'page');
+    const kind = (strengthFor(k) === 'plain' ? 'Gentle' : 'Deep') + (hasFault(k) ? ' · Fault' : '');
+    const st = dayStatus(k);
+    a.innerHTML = `<span class="a-num">#${puzzleNumber(k)}</span><span class="a-day">${k === today ? 'Today' : fmtDay(k)}</span><span class="a-kind">${kind}</span><span class="a-status ${st.cls}">${st.text}</span>`;
+    li.appendChild(a);
+    list.appendChild(li);
+  }
+}
+document.getElementById('archive-btn').addEventListener('click', () => {
+  buildArchive();
+  archive.showModal();
+});
 const help = document.getElementById('help');
 document.getElementById('help-btn').addEventListener('click', () => help.showModal());
 document.getElementById('rule-fault').hidden = !puzzle.faults;
