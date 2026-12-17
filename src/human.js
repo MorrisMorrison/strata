@@ -6,6 +6,10 @@
 
 import { SAND, CLAY, STONE, ROCK_NAMES } from './model.js';
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+const cellOf = (s, r) => (r < s.aLo ? SAND : r >= s.bHi ? STONE : r >= s.aHi && r < s.bLo ? CLAY : -1);
+
 /** Fresh ranges: a in [1, h-2], b in [2, h-1]. */
 function initialState(w, h) {
   return Array.from({ length: w }, () => ({ aLo: 1, aHi: h - 2, bLo: 2, bHi: h - 1 }));
@@ -15,7 +19,7 @@ function initialState(w, h) {
  * Solve with person-like steps.
  * Returns { solved, ok, cols, steps } where steps = [{ rule, col, text }] in order.
  */
-function propagateHuman(puzzle, cols, { maxSteps = 10000, givens = true } = {}) {
+function propagateHuman(puzzle, cols, { maxSteps = 10000, givens = true, painted = [] } = {}) {
   const { w, h, clues } = puzzle;
   const steps = [];
   let ok = true;
@@ -25,9 +29,12 @@ function propagateHuman(puzzle, cols, { maxSteps = 10000, givens = true } = {}) 
     const s = cols[c];
     const lower = key.endsWith('Lo');
     if (lower ? value <= s[key] : value >= s[key]) return false;
+    const before = Array.from({ length: h }, (_, r) => cellOf(s, r));
     s[key] = value;
     if (s.aLo > s.aHi || s.bLo > s.bHi) ok = false;
-    steps.push({ rule, col: c, text: why });
+    const cells = [];
+    if (ok) for (let r = 0; r < h; r++) if (before[r] === -1 && cellOf(s, r) !== -1) cells.push([r, c, cellOf(s, r)]);
+    steps.push({ rule, col: c, text: why, cells });
     return true;
   };
   // Cell knowledge from ranges.
@@ -57,6 +64,15 @@ function propagateHuman(puzzle, cols, { maxSteps = 10000, givens = true } = {}) 
     forceIs(k.col, k.row, k.rock, 'sample', `Core sample: row ${k.row + 1}, column ${k.col + 1} is ${ROCK_NAMES[k.rock]}.`);
   }
 
+  if (givens) for (const [r, c, rock] of painted) {
+    const where = `Column ${c + 1}: you have ${ROCK_NAMES[rock]} in row ${r + 1}`;
+    const why =
+      rock === SAND ? `${where}, so everything above it is sand too.`
+      : rock === STONE ? `${where}, so everything below it is stone too.`
+      : `${where}, so above it is no stone and below it no sand.`;
+    forceIs(c, r, rock, 'painted', why);
+  }
+
   for (let guard = 0; ok && guard < maxSteps; guard++) {
     const before = steps.length;
 
@@ -65,24 +81,28 @@ function propagateHuman(puzzle, cols, { maxSteps = 10000, givens = true } = {}) 
       const s = cols[k.col];
       const where = `Column ${k.col + 1} has ${k.count} ${ROCK_NAMES[k.rock]}`;
       if (k.rock === SAND) {
-        tighten(k.col, 'aLo', k.count, 'col', `${where}, so the clay starts at row ${k.count + 1}.`);
-        tighten(k.col, 'aHi', k.count, 'col', `${where}, so the clay starts at row ${k.count + 1}.`);
+        const why = `${where}: the top ${k.count} cells are sand, and the one below isn't.`;
+        tighten(k.col, 'aLo', k.count, 'col', why);
+        tighten(k.col, 'aHi', k.count, 'col', why);
       } else if (k.rock === STONE) {
-        tighten(k.col, 'bLo', h - k.count, 'col', `${where}, so the stone starts at row ${h - k.count + 1}.`);
-        tighten(k.col, 'bHi', h - k.count, 'col', `${where}, so the stone starts at row ${h - k.count + 1}.`);
+        const why = `${where}: the bottom ${k.count} cells are stone, and the one above isn't.`;
+        tighten(k.col, 'bLo', h - k.count, 'col', why);
+        tighten(k.col, 'bHi', h - k.count, 'col', why);
       } else {
-        tighten(k.col, 'bLo', s.aLo + k.count, 'col', `${where}: the stone starts ${k.count} rows below the clay.`);
-        tighten(k.col, 'bHi', s.aHi + k.count, 'col', `${where}: the stone starts ${k.count} rows below the clay.`);
-        tighten(k.col, 'aLo', s.bLo - k.count, 'col', `${where}: the clay starts ${k.count} rows above the stone.`);
-        tighten(k.col, 'aHi', s.bHi - k.count, 'col', `${where}: the clay starts ${k.count} rows above the stone.`);
+        const down = `${where}: the stone starts ${plural(k.count, 'row')} below where the clay starts.`;
+        const up = `${where}: the clay starts ${plural(k.count, 'row')} above where the stone starts.`;
+        tighten(k.col, 'bLo', s.aLo + k.count, 'col', down);
+        tighten(k.col, 'bHi', s.aHi + k.count, 'col', down);
+        tighten(k.col, 'aLo', s.bLo - k.count, 'col', up);
+        tighten(k.col, 'aHi', s.bHi - k.count, 'col', up);
       }
     }
 
     // Order inside a column: clay starts above stone.
     for (let c = 0; c < w; c++) {
       const s = cols[c];
-      tighten(c, 'bLo', s.aLo + 1, 'order', `Column ${c + 1}: the stone can't start until there's at least one clay.`);
-      tighten(c, 'aHi', s.bHi - 1, 'order', `Column ${c + 1}: the clay must start above the stone.`);
+      tighten(c, 'bLo', s.aLo + 1, 'order', `Column ${c + 1}: right below the sand there's always at least one clay.`);
+      tighten(c, 'aHi', s.bHi - 1, 'order', `Column ${c + 1}: right above the stone there's always at least one clay.`);
     }
 
     // Slope: neighbours are within one row.
@@ -90,11 +110,16 @@ function propagateHuman(puzzle, cols, { maxSteps = 10000, givens = true } = {}) 
       for (const n of [c - 1, c + 1]) {
         if (n < 0 || n >= w) continue;
         const s = cols[n];
-        const lay = (x) => `Layers don't jump: column ${c + 1}'s ${x} top is within one row of column ${n + 1}'s.`;
-        tighten(c, 'aLo', s.aLo - 1, 'slope', lay('clay'));
-        tighten(c, 'aHi', s.aHi + 1, 'slope', lay('clay'));
-        tighten(c, 'bLo', s.bLo - 1, 'slope', lay('stone'));
-        tighten(c, 'bHi', s.bHi + 1, 'slope', lay('stone'));
+        // Rows are 1-based in text. "Below" = a higher row number.
+        const lay = (x, lo, hi, side) => {
+          const them = lo === hi ? `starts at row ${lo + 1}` : side === 'lo' ? `starts at row ${lo + 1} or below` : `starts at row ${hi + 1} or above`;
+          const us = side === 'lo' ? `row ${lo} or below` : `row ${hi + 2} or above`;
+          return `Layers don't jump: column ${n + 1}'s ${x} ${them}, so column ${c + 1}'s ${x} starts at ${us}.`;
+        };
+        tighten(c, 'aLo', s.aLo - 1, 'slope', lay('clay', s.aLo, s.aHi, 'lo'));
+        tighten(c, 'aHi', s.aHi + 1, 'slope', lay('clay', s.aLo, s.aHi, 'hi'));
+        tighten(c, 'bLo', s.bLo - 1, 'slope', lay('stone', s.bLo, s.bHi, 'lo'));
+        tighten(c, 'bHi', s.bHi + 1, 'slope', lay('stone', s.bLo, s.bHi, 'hi'));
       }
     }
 
@@ -114,13 +139,13 @@ function propagateHuman(puzzle, cols, { maxSteps = 10000, givens = true } = {}) 
       if (p === k.count && m < k.count) {
         for (let c = 0; c < w; c++) {
           if (can(cols[c], k.row, k.rock) && !must(cols[c], k.row, k.rock)) {
-            forceIs(c, k.row, k.rock, 'row', `Row ${k.row + 1} needs ${k.count} ${name}, and only ${p} cells can be ${name}: they all are.`);
+            forceIs(c, k.row, k.rock, 'row', `Row ${k.row + 1} needs ${k.count} ${name}, and only ${plural(p, 'cell')} can be ${name}: ${p === 1 ? 'it is' : 'they all are'}.`);
           }
         }
       } else if (m === k.count && p > k.count) {
         for (let c = 0; c < w; c++) {
           if (can(cols[c], k.row, k.rock) && !must(cols[c], k.row, k.rock)) {
-            forceNot(c, k.row, k.rock, 'row', `Row ${k.row + 1} already has its ${k.count} ${name}: no more ${name} in that row.`);
+            forceNot(c, k.row, k.rock, 'row', k.count === 0 ? `Row ${k.row + 1} has no ${name}.` : `Row ${k.row + 1} already has its ${k.count} ${name}: no more ${name} in that row.`);
           }
         }
       }
@@ -141,8 +166,8 @@ const copy = (cols) => cols.map((s) => ({ ...s }));
  * that breaks a rule, rules that row out.
  * Returns { solved, ok, cols, steps, whatIfs } where steps = [{ rule, col, text }] in order.
  */
-export function humanSolve(puzzle, { whatIf = false } = {}) {
-  let res = propagateHuman(puzzle, initialState(puzzle.w, puzzle.h));
+export function humanSolve(puzzle, { whatIf = false, painted = [] } = {}) {
+  let res = propagateHuman(puzzle, initialState(puzzle.w, puzzle.h), { painted });
   const steps = res.steps;
   let whatIfs = 0;
   while (whatIf && res.ok && !isDone(res.cols)) {
@@ -159,7 +184,11 @@ export function humanSolve(puzzle, { whatIf = false } = {}) {
           const cols = copy(res.cols);
           cols[c][end] = next;
           whatIfs++;
-          steps.push({ rule: 'whatif', col: c, text: `Suppose column ${c + 1}'s ${name} started at row ${v + 1}: that breaks a rule further on, so it doesn't.` });
+          const cells = [];
+          for (let r = 0; r < puzzle.h; r++) {
+            if (cellOf(res.cols[c], r) === -1 && cellOf(cols[c], r) !== -1) cells.push([r, c, cellOf(cols[c], r)]);
+          }
+          steps.push({ rule: 'whatif', col: c, cells, text: `Suppose column ${c + 1}'s ${name} started at row ${v + 1}: that breaks a rule further on, so it doesn't.` });
           res = propagateHuman(puzzle, cols, { givens: false });
           steps.push(...res.steps);
           found = true;
@@ -175,11 +204,38 @@ export function humanSolve(puzzle, { whatIf = false } = {}) {
 
 /** Grid of what the ranges already decide: rock per cell, or -1 if open. */
 export function knownCells(cols, h) {
-  const grid = [];
-  for (let r = 0; r < h; r++) {
-    grid.push(
-      cols.map((s) => (r < s.aLo ? SAND : r >= s.bHi ? STONE : r >= s.aHi && r < s.bLo ? CLAY : -1)),
-    );
+  return Array.from({ length: h }, (_, r) => cols.map((s) => cellOf(s, r)));
+}
+
+/**
+ * The next hint for a player's grid (grid[r][c] = rock or -1), given the true answer.
+ * Returns one of:
+ *  { kind: 'mistake', col, text }                 a painted cell is wrong (names the column only)
+ *  { kind: 'step', cells: [[r, c, rock]], text }  the first person-sized step that decides an empty cell
+ *  { kind: 'none', text }                          nothing left to deduce (grid complete)
+ */
+export function nextHint(puzzle, grid, answer) {
+  const { w, h } = puzzle;
+  for (let c = 0; c < w; c++) {
+    for (let r = 0; r < h; r++) {
+      if (grid[r][c] !== -1 && grid[r][c] !== answer[r][c]) {
+        return { kind: 'mistake', col: c, text: `Something in column ${c + 1} isn't right yet. Take another look there.` };
+      }
+    }
   }
-  return grid;
+  const painted = [];
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (grid[r][c] !== -1) painted.push([r, c, grid[r][c]]);
+  const res = humanSolve(puzzle, { whatIf: true, painted });
+  const isFresh = ([r, c]) => grid[r][c] === -1;
+  for (let i = 0; i < res.steps.length; i++) {
+    const step = res.steps[i];
+    if (!(step.cells ?? []).some(isFresh)) continue;
+    // One deduction can move several bounds; steps with the same sentence belong together.
+    const cells = [];
+    for (let j = i; j < res.steps.length && res.steps[j].text === step.text; j++) {
+      for (const cell of res.steps[j].cells ?? []) if (isFresh(cell)) cells.push(cell);
+    }
+    return { kind: 'step', cells, text: step.text };
+  }
+  return { kind: 'none', text: 'Nothing left to work out. Fill in the rest!' };
 }

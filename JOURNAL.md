@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-17 (night): Offline cache (#8) and hints (#2)
+
+**Offline cache.** `sw.js` serves every app file from one cache whose name is a hash of their contents (`npm run stamp`, enforced by a test, with line endings normalised so Windows and CI agree). After a deploy, a page runs either the old set or the new set, never a mix. It also plays offline. I tested install, an offline reload of another date, and an update that replaces the cache. It's off on localhost unless `?sw=1`.
+
+**Hints.** The Hint button first checks for mistakes. If there is one, it names the column only and never the cell. Otherwise it runs the person-like solver starting from the player's own cells, and shows the first step that decides an empty cell: it highlights the cells and shows that step's sentence. Steps that share a sentence are merged, because one deduction can move two bounds. The hint count is saved and shows in the win text and the share line.
+- Test: a player who only follows hints finishes all of the first six weeks of dailies, and every hinted rock is correct.
+- Playtest in the browser (Dec 23): 27 hints from empty to solved. Reading them led me to reword them: clue sentences now say exactly what they decide, and slope hints now say what follows ("column 2's stone starts at row 5, so column 1's starts at row 6 or above"). I also fixed plurals and "has no sand".
+- Added `.gitattributes` (LF everywhere): git's CRLF conversion on Windows had broken an exact-text edit.
+
+**Next.**
+1. "What if" hints are vague ("that breaks a rule further on"). Name the rule that breaks: record the contradiction (which row clue or column) in the trial run and say it.
+2. #5: archive of past days (offline is done).
+3. #4: fault lines, a new rule for weekends. That's the next big step for the game itself.
+4. Consider a gentle nudge before the first hint ("Try the row with 0 sand…"), so a hint teaches rather than solves.
+
 ## 2026-12-17 (evening): Grading by a person-like solver (#1)
 
 **Question.** Are gentle days gentle for a *person*? My main solver keeps every possible (a, b) pair per column and runs full arc consistency, which is stronger than human intuition.

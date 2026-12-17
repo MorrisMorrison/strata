@@ -130,6 +130,15 @@ main { display: flex; flex-direction: column; align-items: center; gap: 14px; wi
 .swatch { width: 16px; height: 16px; border-radius: 4px; display: inline-block; }
 
 .tools { display: flex; gap: 18px; }
+
+.hint {
+  margin: 0; max-width: min(420px, 100%); padding: 10px 14px; border-radius: 10px;
+  background: var(--empty); box-shadow: inset 0 0 0 1.5px var(--accent);
+  font-size: 0.95rem;
+}
+.cell.hinted { outline: 3px solid var(--accent); outline-offset: -2px; animation: pulse 1.2s ease-in-out 2; }
+.cell.hint-col { box-shadow: inset 0 0 0 2px #d9a53c !important; }
+@keyframes pulse { 50% { outline-color: transparent; } }
 .text-btn { background: none; border: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding: 6px; }
 
 dialog {

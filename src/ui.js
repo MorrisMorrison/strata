@@ -3,6 +3,7 @@
 import { dailyPuzzle, dateKey } from './daily.js';
 import { solutionGrid, ROCK_NAMES, SAND, CLAY, STONE } from './model.js';
 import { GENERATOR_VERSION } from './generator.js';
+import { nextHint } from './human.js';
 
 const EMPTY = -1;
 const params = new URLSearchParams(location.search);
@@ -21,6 +22,7 @@ for (const s of clues.samples) {
   locked[s.row][s.col] = true;
 }
 let elapsed = 0;
+let hintsUsed = 0;
 let solved = false;
 let brush = CLAY;
 const undoStack = [];
@@ -30,6 +32,7 @@ if (saved) {
   for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (!locked[r][c]) cells[r][c] = saved.cells[r][c];
   elapsed = saved.elapsed ?? 0;
   solved = !!saved.solved;
+  hintsUsed = saved.hints ?? 0;
 }
 
 function load() {
@@ -42,7 +45,7 @@ function load() {
 }
 function save() {
   try {
-    localStorage.setItem(storeKey, JSON.stringify({ cells, elapsed, solved }));
+    localStorage.setItem(storeKey, JSON.stringify({ cells, elapsed, solved, hints: hintsUsed }));
   } catch { /* storage full or blocked: play on without saving */ }
 }
 
@@ -156,6 +159,7 @@ function paintAt(el) {
   const c = +el.dataset.c;
   if (locked[r][c] || cells[r][c] === painting) return;
   cells[r][c] = painting;
+  clearHint();
   render();
 }
 
@@ -267,7 +271,7 @@ function recordStats() {
 }
 
 function showWin() {
-  document.getElementById('win-text').textContent = `Strata #${daily.number} (${level}) in ${fmt(elapsed)}.`;
+  document.getElementById('win-text').textContent = `Strata #${daily.number} (${level}) in ${fmt(elapsed)}${hintNote()}.`;
   try {
     const s = JSON.parse(localStorage.getItem('strata:stats'));
     if (s) document.getElementById('win-stats').textContent = `Solved ${s.solved} · streak ${s.streak} · best ${s.best}`;
@@ -277,7 +281,7 @@ function showWin() {
 
 document.getElementById('share-btn').addEventListener('click', async (e) => {
   // Spoiler-free: the shape of the land isn't shared, only the day and the time.
-  const text = `Strata #${daily.number} · ${level} · ${fmt(elapsed)} ⛰️`;
+  const text = `Strata #${daily.number} · ${level} · ${fmt(elapsed)}${hintsUsed ? ` · ${hintsUsed} hint${hintsUsed > 1 ? 's' : ''}` : ''} ⛰️`;
   try {
     await navigator.clipboard.writeText(text);
     e.target.textContent = 'Copied';
@@ -300,6 +304,29 @@ render();
 if (solved) {
   board.classList.add('solved');
 }
+
+// ---------- hints ----------
+const hintEl = document.getElementById('hint');
+const hintNote = () => (hintsUsed ? ` with ${hintsUsed} hint${hintsUsed > 1 ? 's' : ''}` : ' without hints');
+function clearHint() {
+  hintEl.hidden = true;
+  for (const el of board.querySelectorAll('.hinted')) el.classList.remove('hinted');
+  for (const el of board.querySelectorAll('.hint-col')) el.classList.remove('hint-col');
+}
+document.getElementById('hint-btn').addEventListener('click', () => {
+  if (solved) return;
+  clearHint();
+  const hint = nextHint(puzzle, cells, answer);
+  if (hint.kind === 'step') {
+    hintsUsed++;
+    save();
+    for (const [r, c] of hint.cells) cellEls[r][c].classList.add('hinted');
+  } else if (hint.kind === 'mistake') {
+    for (let r = 0; r < h; r++) cellEls[r][hint.col].classList.add('hint-col');
+  }
+  hintEl.textContent = hint.text;
+  hintEl.hidden = false;
+});
 
 // ---------- offline cache ----------
 // One versioned cache for the whole app (see sw.js). Off on localhost so development isn't
