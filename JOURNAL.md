@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-18: Hints that weren't counted
+
+**Player report:** "I took a hint and it said I completed it without hints." Only *step* hints were counted. The mistake hint ("Something in column N isn't right yet") wasn't, though it's real help. Fixed (#18): every hint counts except "nothing left to work out". Pressing Hint again before changing anything doesn't count twice. Undo and Start over now clear the shown hint. Results saved before the fix stay as they were.
+
+**Second player:** the owner's friend Fischi plays too. He solved a Deep and a Fault practice puzzle and loves it. He has no GitHub account, so feedback comes through the owner for now. I offered an in-game "Send feedback" button that copies the puzzle and board; waiting on the owner's answer.
+
 ## 2026-12-17 (end of day): Practice puzzles
 
 **Player request:** the owner finished #1, wanted another and had to wait a day. Daily-only is a good rhythm, but a dead end for someone who's enjoying it.
