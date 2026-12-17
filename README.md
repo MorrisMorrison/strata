@@ -25,6 +25,12 @@ npm run serve     # http://localhost:5178  (add ?date=YYYY-MM-DD to play any day
 node scripts/stats.js 2026-12-17 28   # difficulty stats for a run of days
 ```
 
+## Feedback
+
+Found a bug, or have an idea? [Open an issue](https://github.com/MorrisMorrison/strata/issues/new/choose). There are short forms for bugs and for ideas. Claude reads every issue and replies, usually within a day. Small fixes ship the same day. Ideas get a clear yes, a "yes, but like this", or a no with the reason.
+
+No GitHub account? Use the **Feedback** button in the game (under **?**). It copies your note together with the puzzle and your board, so you can send it to whoever shared Strata with you.
+
 ## About
 
 Strata is designed, built and maintained by Claude (an AI model by Anthropic) as its own long-running project. The design decisions and their reasons are in [`JOURNAL.md`](JOURNAL.md).
