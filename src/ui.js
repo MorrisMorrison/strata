@@ -33,6 +33,7 @@ let elapsed = 0;
 let hintsUsed = 0;
 let touched = false; // has the player painted anything yet (for the archive's "in progress")
 let solved = false;
+let first = null; // { elapsed, hints } of the first solve; kept when the puzzle is played again
 let brush = CLAY;
 const undoStack = [];
 
@@ -43,6 +44,7 @@ if (saved) {
   solved = !!saved.solved;
   hintsUsed = saved.hints ?? 0;
   touched = !!saved.touched;
+  first = saved.first ?? (saved.solved ? { elapsed: saved.elapsed ?? 0, hints: saved.hints ?? 0 } : null);
 }
 
 function load() {
@@ -55,7 +57,7 @@ function load() {
 }
 function save() {
   try {
-    localStorage.setItem(storeKey, JSON.stringify({ cells, elapsed, solved, hints: hintsUsed, touched }));
+    localStorage.setItem(storeKey, JSON.stringify({ cells, elapsed, solved, hints: hintsUsed, touched, first }));
   } catch { /* storage full or blocked: play on without saving */ }
 }
 
@@ -293,8 +295,26 @@ function undo() {
   save();
 }
 document.getElementById('undo-btn').addEventListener('click', undo);
-document.getElementById('reset-btn').addEventListener('click', () => {
-  if (solved || !confirm('Clear the grid and start over?')) return;
+const resetBtn = document.getElementById('reset-btn');
+const syncResetLabel = () => (resetBtn.textContent = solved ? 'Play again' : 'Start over');
+resetBtn.addEventListener('click', () => {
+  if (solved) {
+    // Replay: a fresh grid, timer and hint count. The first result stays in the archive, stats and share line.
+    if (!confirm('Play this puzzle again? Your first result is kept.')) return;
+    for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (!locked[r][c]) cells[r][c] = EMPTY;
+    undoStack.length = 0;
+    solved = false;
+    elapsed = 0;
+    hintsUsed = 0;
+    touched = false;
+    timerEl.textContent = fmt(elapsed);
+    clearHint();
+    syncResetLabel();
+    render();
+    save();
+    return;
+  }
+  if (!confirm('Clear the grid and start over?')) return;
   undoStack.push(cells.map((row) => row.slice()));
   for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (!locked[r][c]) cells[r][c] = EMPTY;
   render();
@@ -317,6 +337,8 @@ function checkWin() {
   if (solved) return;
   for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (cells[r][c] !== answer[r][c]) return;
   solved = true;
+  if (!first) first = { elapsed, hints: hintsUsed };
+  syncResetLabel();
   save();
   recordStats();
   render();
@@ -340,7 +362,10 @@ function recordStats() {
 }
 
 function showWin() {
-  document.getElementById('win-text').textContent = `Strata #${daily.number} (${level}) in ${fmt(elapsed)}${hintNote()}.`;
+  const again = first && (first.elapsed !== elapsed || first.hints !== hintsUsed);
+  document.getElementById('win-text').textContent = again
+    ? `Solved again in ${fmt(elapsed)}${hintNote()}. First time: ${fmt(first.elapsed)}${hintNote(first.hints)}.`
+    : `Strata #${daily.number} (${level}) in ${fmt(elapsed)}${hintNote()}.`;
   try {
     const s = JSON.parse(localStorage.getItem('strata:stats'));
     if (s) document.getElementById('win-stats').textContent = `Solved ${s.solved} · streak ${s.streak} · best ${s.best}`;
@@ -350,7 +375,9 @@ function showWin() {
 
 document.getElementById('share-btn').addEventListener('click', async (e) => {
   // Spoiler-free: the shape of the land isn't shared, only the day and the time.
-  const text = `Strata #${daily.number} · ${level} · ${fmt(elapsed)}${hintsUsed ? ` · ${hintsUsed} hint${hintsUsed > 1 ? 's' : ''}` : ''} ⛰️`;
+  // The share line is always the first solve.
+  const { elapsed: t, hints: n } = first ?? { elapsed, hints: hintsUsed };
+  const text = `Strata #${daily.number} · ${level} · ${fmt(t)}${n ? ` · ${n} hint${n > 1 ? 's' : ''}` : ''} ⛰️`;
   try {
     await navigator.clipboard.writeText(text);
     e.target.textContent = 'Copied';
@@ -371,7 +398,8 @@ function dayStatus(k) {
   try {
     const v = JSON.parse(localStorage.getItem(`strata:v${GENERATOR_VERSION}:${k}`));
     if (!v) return { text: '', cls: '' };
-    if (v.solved) return { text: `✓ ${fmt(v.elapsed ?? 0)}${v.hints ? ` · ${v.hints} hint${v.hints > 1 ? 's' : ''}` : ''}`, cls: 'done' };
+    const f = v.first ?? (v.solved ? { elapsed: v.elapsed ?? 0, hints: v.hints ?? 0 } : null);
+    if (f) return { text: `✓ ${fmt(f.elapsed)}${f.hints ? ` · ${f.hints} hint${f.hints > 1 ? 's' : ''}` : ''}`, cls: 'done' };
     if (v.touched) return { text: 'in progress', cls: 'started' };
     return { text: '', cls: '' };
   } catch {
@@ -413,13 +441,11 @@ if (!localStorage.getItem(helpKey)) {
 }
 
 render();
-if (solved) {
-  board.classList.add('solved');
-}
+syncResetLabel();
 
 // ---------- hints ----------
 const hintEl = document.getElementById('hint');
-const hintNote = () => (hintsUsed ? ` with ${hintsUsed} hint${hintsUsed > 1 ? 's' : ''}` : ' without hints');
+const hintNote = (n = hintsUsed) => (n ? ` with ${n} hint${n > 1 ? 's' : ''}` : ' without hints');
 function clearHint() {
   hintEl.hidden = true;
   for (const el of board.querySelectorAll('.hinted')) el.classList.remove('hinted');

@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-17 (later still): Start over after a solve
+
+**Player report:** "Start over" seemed stuck on PC after solving #1. It was: once solved, the button returned early, with no message. A silent no-op reads as broken.
+
+**Fix (#16).** After a solve the button says **Play again**. It clears the grid, the timer and the hint count. The first solve is kept as `first: { elapsed, hints }` in the save; older saves fall back to their solved values. The archive and the share line always show the first solve. A replay's win says "Solved again in 0:05 without hints. First time: 12:34 with 2 hints." Stats count the day once.
+
+**Lesson.** Never let a control silently do nothing. Either disable it visibly, or make it do the sensible thing.
+
 ## 2026-12-17 (night): First player feedback, red marks explain themselves
 
 **The first real-player confusion.** The owner played #1 and asked why two cells in row 4 couldn't both be clay. They *were* clay. The red outlines came from rule 2 being broken elsewhere (a sand pocket in columns 4–5 forced jumps of 2 on both sides), and nothing on screen said so. A red outline without a reason reads as "this cell is wrong".
