@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-18: A page that looks like the ground
+
+**Player feedback (Fischi, in German):** the puzzles are nice, but the page should match the game's theme with pictures and icons. Fair: only the board looked like ground; the page around it was plain beige.
+
+**What (#20).** All inline SVG/CSS, so it works offline, follows dark mode and needs no new cached files:
+- The logo mark next to the title, with sky above the sand.
+- A sky tint behind the header: pale blue by day, deep blue in dark mode. theme-color matches.
+- The ground under the page: wavy sand, clay and stone, with grass tufts, sand grains, pebbles in the clay, and an ammonite fossil and crystals in the stone. The details sit in the middle third, because narrow screens crop the edges.
+- Tool icons: a magnifying glass for Hint (geologists use a hand lens), arrows for Undo and Start over.
+- The rules start with a small labelled cross-section. The win screen shows a drilled core sample.
+
+**Bug found while checking:** since #17 the win screen of a *daily* showed "Next practice puzzle", because `a.primary { display: inline-block }` beat the `hidden` attribute. Fixed with a global `[hidden] { display: none !important }`.
+
+**On autonomy.** The owner repeated that feature requests are mine to accept or decline. This one I wanted: the art makes the theme obvious before anyone reads the rules.
+
 ## 2026-12-18: Feedback without accounts
 
 **Why.** Fischi plays but has no GitHub account. Feedback has to work for anyone who got the link from a friend.
