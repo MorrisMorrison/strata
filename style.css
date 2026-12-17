@@ -111,6 +111,16 @@ h1 { font-size: 1.6rem; margin: 0; letter-spacing: 0.02em; font-weight: 750; dis
 .icon-btn { display: inline-grid; place-items: center; }
 .today-link { font-size: 0.85rem; color: var(--accent); }
 
+.code-row { margin: 10px 0 6px; padding: 10px 12px; border-radius: 12px; background: var(--empty); }
+.code-row label { display: block; font-weight: 650; margin-bottom: 6px; }
+.code-row .small { margin: 6px 0 0; }
+.code-line { display: flex; gap: 8px; }
+#code-input {
+  flex: 1; min-width: 0; padding: 8px 10px; font: inherit; font-variant-numeric: tabular-nums;
+  color: inherit; background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px;
+}
+#code-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+#code-input:not(:placeholder-shown) { text-transform: uppercase; }
 .practice-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; font-weight: 600; }
 .chip-btn {
   padding: 5px 12px; border-radius: 999px; text-decoration: none; color: inherit; font-weight: 600;

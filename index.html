@@ -101,6 +101,15 @@
   <dialog id="archive">
     <h2>More puzzles</h2>
     <p class="small">Play any day since #1, or a practice puzzle. Neither counts towards your streak.</p>
+    <form class="code-row" id="code-form">
+      <label for="code-input">Play together: enter a friend's code</label>
+      <div class="code-line">
+        <input id="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. D-482193 or #5">
+        <button class="primary" type="submit">Open</button>
+      </div>
+      <p class="small" id="code-msg" role="status" aria-live="polite"></p>
+      <p class="small">This puzzle's code: <strong id="code-here"></strong> <button class="text-btn" type="button" id="code-copy">Copy</button></p>
+    </form>
     <div class="practice-row">
       <span>Practice:</span>
       <a class="chip-btn" data-practice="gentle" href="#">Gentle</a>

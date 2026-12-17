@@ -1,6 +1,6 @@
 // The play page. Everything here is DOM; puzzle logic lives in the other modules.
 
-import { dailyPuzzle, practicePuzzle, PRACTICE_KINDS, dateKey, EPOCH, puzzleNumber, strengthFor, hasFault } from './daily.js';
+import { dailyPuzzle, practicePuzzle, practiceCode, parseCode, PRACTICE_KINDS, dateKey, EPOCH, puzzleNumber, strengthFor, hasFault } from './daily.js';
 import { solutionGrid, ROCK_NAMES, SAND, CLAY, STONE, faultAt } from './model.js';
 import { GENERATOR_VERSION } from './generator.js';
 import { nextHint } from './human.js';
@@ -356,7 +356,7 @@ const level = (daily.strength === 'plain' ? 'Gentle' : 'Deep') + (puzzle.faults 
 const title = practice ? 'practice' : `#${daily.number}`;
 const practiceUrl = (kind) => {
   const dev = fakeToday ? `&today=${fakeToday}` : '';
-  return `?practice=${kind}-${Math.floor(Math.random() * 1e9)}${dev}`;
+  return `?practice=${kind}-${Math.floor(Math.random() * 1e6)}${dev}`;
 };
 
 function recordStats() {
@@ -400,7 +400,8 @@ document.getElementById('share-btn').addEventListener('click', async (e) => {
 
 // ---------- header, help ----------
 const pretty = new Date(key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-document.getElementById('meta').textContent = practice ? `Practice · ${level}` : `#${daily.number} · ${pretty} · ${level}`;
+const code = practice ? practiceCode(practice.kind, practice.seed) : `#${daily.number}`;
+document.getElementById('meta').textContent = practice ? `Practice · ${level} · ${code}` : `#${daily.number} · ${pretty} · ${level}`;
 if (practice) {
   // After solving a practice puzzle, offer the next one of the same kind.
   const next = document.getElementById('practice-next');
@@ -447,7 +448,37 @@ function buildArchive() {
     list.appendChild(li);
   }
 }
+// ---------- codes: open the same puzzle as a friend ----------
+const codeInput = document.getElementById('code-input');
+const codeMsg = document.getElementById('code-msg');
+document.getElementById('code-here').textContent = code;
+document.getElementById('code-copy').addEventListener('click', async (e) => {
+  try {
+    await navigator.clipboard.writeText(`Strata puzzle ${code}: ${location.origin}${location.pathname}?${practice ? `practice=${practice.kind}-${practice.seed}` : `date=${key}`}`);
+    e.target.textContent = 'Copied';
+  } catch {
+    e.target.textContent = 'Copy failed';
+  }
+});
+document.getElementById('code-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const found = parseCode(codeInput.value);
+  const dev = fakeToday ? `&today=${fakeToday}` : '';
+  if (!found) {
+    codeMsg.textContent = 'That code doesn\'t look right. Codes look like D-482193 (practice) or #5 (a daily).';
+  } else if (found.practice) {
+    location.href = `?practice=${found.practice.kind}-${found.practice.seed}${dev}`;
+  } else if (found.date < EPOCH) {
+    codeMsg.textContent = 'Strata started with #1, so there\'s no earlier puzzle.';
+  } else if (found.date > today && !isLocalHost) {
+    codeMsg.textContent = 'That daily isn\'t out yet. Come back on its day!';
+  } else {
+    location.href = found.date === today ? `./${dev ? `?${dev.slice(1)}` : ''}` : `?date=${found.date}${dev}`;
+  }
+});
+
 document.getElementById('archive-btn').addEventListener('click', () => {
+  codeMsg.textContent = '';
   buildArchive();
   archive.showModal();
 });

@@ -97,3 +97,38 @@ function select(base, strength, fault, v2) {
   const { s, ...rest } = best;
   return rest;
 }
+
+// ---------- puzzle codes ----------
+// Codes let two players open the same puzzle without a URL bar (e.g. the home-screen app):
+// practice "D-482193" (G/D/F + seed), daily "#5" (puzzle number).
+const KIND_LETTER = { gentle: 'G', deep: 'D', fault: 'F' };
+
+export function practiceCode(kind, seed) {
+  return `${KIND_LETTER[kind]}-${seed}`;
+}
+
+export function keyForNumber(n) {
+  return new Date(keyToUTC(EPOCH) + (n - 1) * 86400000).toISOString().slice(0, 10);
+}
+
+/**
+ * Reads what a player typed: "D-482193", "d 482193", "deep-482193", "#5", "5",
+ * or a pasted link containing ?practice= or ?date=. Returns
+ * { practice: { kind, seed } } | { date } | null.
+ */
+export function parseCode(text) {
+  const s = String(text ?? '').trim().toLowerCase();
+  const link = /[?&](practice|date)=([\w-]+)/.exec(s);
+  if (link) {
+    if (link[1] === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(link[2]) ? { date: link[2] } : null;
+    return parseCode(link[2]);
+  }
+  const p = /^(g|d|f|gentle|deep|fault)[\s-]*(\d{1,9})$/.exec(s);
+  if (p) {
+    const kind = { g: 'gentle', d: 'deep', f: 'fault' }[p[1][0]];
+    return { practice: { kind, seed: Number(p[2]) } };
+  }
+  const n = /^#?\s*(\d{1,5})$/.exec(s);
+  if (n && Number(n[1]) >= 1) return { date: keyForNumber(Number(n[1])) };
+  return null;
+}

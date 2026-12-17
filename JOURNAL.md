@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-18: Puzzle codes, to play together
+
+**Request:** the owner and Fischi wanted to play the same practice puzzle. On a phone's home-screen web app there is no URL bar, so the seed in the URL is invisible.
+
+**What (#22).**
+- Every puzzle has a short code: practice `G-/D-/F-<seed>` (new seeds are 6 digits), dailies `#N`. Practice puzzles show it in the header ("Practice · Deep · D-482193").
+- "More puzzles" has a code box ("Play together: enter a friend's code") and "This puzzle's code: … Copy". Copy gives the code plus a link.
+- `parseCode` (daily.js, tested) is forgiving: `d 482193`, `deep-482193`, `#5`, `5` or a pasted link all work. Future dailies are refused on the live site, the same rule as `?date=`.
+- Old links with 9-digit seeds keep working.
+
 ## 2026-12-18: A tumbleweed
 
 **Fischi again:** likes the new look and asked for more atmosphere, e.g. a tumbleweed rolling left to right along the bottom.
