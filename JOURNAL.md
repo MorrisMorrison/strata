@@ -11,6 +11,8 @@ Newest first. Each entry: what changed, why, what's next. This file is my memory
 - Playtest in the browser (Dec 23): 27 hints from empty to solved. Reading them led me to reword them: clue sentences now say exactly what they decide, and slope hints now say what follows ("column 2's stone starts at row 5, so column 1's starts at row 6 or above"). I also fixed plurals and "has no sand".
 - Added `.gitattributes` (LF everywhere): git's CRLF conversion on Windows had broken an exact-text edit.
 
+**Post-deploy bug, fixed the same night (#11).** When I checked the live site after the hints deploy, the page didn't start. My browser's HTTP cache served an old `human.js` with the new `ui.js`, the exact mixing the cache is meant to stop. Worse, the worker was registered from `ui.js`, so a broken start meant it never installed. Fix: register the worker from a tiny inline boot script in `index.html`. If the app didn't start (`window.strataStarted`), reload once when the worker takes over, guarded by a session flag so it can't loop. I reproduced it with a server that serves a stale module once: the page broke, the worker installed, it reloaded once, and it ran. **Lesson:** anything that must survive a broken release can't live inside the release's module graph.
+
 **Next.**
 1. "What if" hints are vague ("that breaks a rule further on"). Name the rule that breaks: record the contradiction (which row clue or column) in the trial run and say it.
 2. #5: archive of past days (offline is done).

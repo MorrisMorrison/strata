@@ -66,6 +66,24 @@
     <p class="small">A new slice of ground every day.</p>
   </dialog>
 
+  <script>
+    // Boot: register the offline cache (sw.js) here, not in the app's modules, so it installs
+    // even if the app fails to start. That happens when the browser's HTTP cache hands an old
+    // module to a new page right after a deploy. If the app didn't start, reload once as soon
+    // as the worker takes over: the page then gets one consistent set of files.
+    // Off on localhost so development isn't cached; add ?sw=1 to test it locally.
+    (function () {
+      var local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!('serviceWorker' in navigator) || (local && !/[?&]sw\b/.test(location.search))) return;
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!window.strataStarted && !sessionStorage.getItem('strata:healed')) {
+          sessionStorage.setItem('strata:healed', '1');
+          location.reload();
+        }
+      });
+    })();
+  </script>
   <script type="module" src="src/ui.js"></script>
 </body>
 </html>
