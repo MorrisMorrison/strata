@@ -50,7 +50,8 @@ h1 { font-size: 1.6rem; margin: 0; letter-spacing: 0.02em; font-weight: 750; dis
   margin: auto -16px 0; width: calc(100% + 32px); padding-top: 28px;
   line-height: 0; pointer-events: none;
 }
-.ground > svg { display: block; width: 100%; height: 150px; }
+/* Height follows width (the drawing is 1200×160), so wide windows show the whole slice; narrow ones keep 150px and crop the sides. */
+.ground > svg { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 160; min-height: 150px; }
 
 .tw-dust { fill: #c9a46e; }
 @media (prefers-reduced-motion: reduce) { .tw { display: none; } }

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-18: Ground cut off on wide screens
+
+**Owner report:** in a fullscreen browser (~1920 px), the bottom of the ground was missing: stone, fossil and half the goblin. The SVG had a fixed 150 px height with `slice`, so on wide windows it scaled up to fill the width and cropped the bottom. Fixed (#25) with `aspect-ratio: 1200/160` plus `min-height: 150px`: wide windows get a taller ground showing the whole slice (255 px at 1920); narrow ones keep 150 px and crop the sides, as designed. Measured 375–2560 px: nothing cut vertically.
+
+**Note for rule 2 in the design rules:** "details in the middle third" covers narrow screens. For wide screens, the whole drawing has to fit.
+
 ## 2026-12-18: A goblin miner, a Puzzles button, and design rules
 
 **Goblin miner (second player's idea).** Yes, but **still**: a small goblin with a helmet lamp and a raised pickaxe, in a tunnel he dug at the clay/stone boundary. The tumbleweed stays the *only* moving thing on the page.
