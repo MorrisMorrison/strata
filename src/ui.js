@@ -302,7 +302,7 @@ function undo() {
 }
 document.getElementById('undo-btn').addEventListener('click', undo);
 const resetBtn = document.getElementById('reset-btn');
-const syncResetLabel = () => (resetBtn.textContent = solved ? 'Play again' : 'Start over');
+const syncResetLabel = () => (resetBtn.querySelector('.lbl').textContent = solved ? 'Play again' : 'Start over');
 resetBtn.addEventListener('click', () => {
   if (solved) {
     // Replay: a fresh grid, timer and hint count. The first result stays in the archive, stats and share line.

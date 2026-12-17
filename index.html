@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Strata — a daily puzzle about rock layers</title>
   <meta name="description" content="A small daily logic puzzle: work out where the sand, clay and stone lie.">
-  <meta name="theme-color" content="#f3ead8">
+  <meta name="theme-color" content="#d9e9ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1d2531" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
     <div class="brand">
-      <h1>Strata</h1>
+      <h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--stone)"/><path d="M0 0h64v40l-10-3-12 4-12-5-14 3L0 37z" fill="var(--clay)"/><path d="M0 0h64v22l-12 3-10-4-14 4-12-3L0 24z" fill="var(--sand)"/><path d="M0 0h64v9l-12 1-10-2-14 2-12-1L0 10z" fill="#bcd9e2"/></svg>Strata</h1>
       <p class="meta" id="meta">&nbsp;</p>
       <a class="today-link" id="today-link" href="./" hidden>← Back to today's puzzle</a>
     </div>
@@ -42,14 +43,40 @@
     <p class="hint" id="hint" role="status" aria-live="polite" hidden></p>
 
     <div class="tools">
-      <button class="text-btn" id="hint-btn">Hint</button>
-      <button class="text-btn" id="undo-btn">Undo</button>
-      <button class="text-btn" id="reset-btn">Start over</button>
+      <button class="text-btn tool" id="hint-btn"><svg class="ico" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8.5" r="5"/><path d="m12.3 12.3 4.7 4.7"/></svg><span>Hint</span></button>
+      <button class="text-btn tool" id="undo-btn"><svg class="ico" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h9a5 5 0 0 1 0 10H8"/></svg><span>Undo</span></button>
+      <button class="text-btn tool" id="reset-btn"><svg class="ico" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11a6 6 0 1 0 1.8-5.3"/><path d="M5 2.5v4h4"/></svg><span class="lbl">Start over</span></button>
     </div>
   </main>
 
+  <footer class="ground" aria-hidden="true">
+    <svg viewBox="0 0 1200 160" preserveAspectRatio="xMidYMin slice">
+      <path class="g-sand" d="M0 46C150 30 300 58 450 44S750 30 900 46 1100 56 1200 40V160H0Z"/>
+      <path class="g-clay" d="M0 82C200 70 350 96 520 84S820 66 980 82 1150 92 1200 78V160H0Z"/>
+      <path class="g-stone" d="M0 118C180 108 380 128 560 116S860 104 1020 118 1160 124 1200 112V160H0Z"/>
+      <g class="g-grain"><circle cx="90" cy="60" r="2"/><circle cx="210" cy="66" r="1.6"/><circle cx="380" cy="62" r="2"/><circle cx="560" cy="58" r="1.6"/><circle cx="760" cy="52" r="2"/><circle cx="930" cy="64" r="1.6"/><circle cx="1110" cy="62" r="2"/></g>
+      <g class="g-pebble"><ellipse cx="240" cy="104" rx="9" ry="5"/><ellipse cx="258" cy="108" rx="5" ry="3.5"/><ellipse cx="700" cy="96" rx="8" ry="4.5"/><ellipse cx="1010" cy="104" rx="10" ry="5"/><ellipse cx="520" cy="100" rx="6" ry="3.5"/></g>
+      <g class="g-fossil" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M586 140A11 11 0 1 1 575 129A8 8 0 1 1 567 140A5.5 5.5 0 1 1 575 145.5A3 3 0 1 1 578 140"/></g>
+      <path class="g-crystal" d="M462 146l6-14 6 14-6 5z"/><path class="g-crystal" d="M474 148l4-9 4 9-4 3z"/><path class="g-crystal" d="M880 142l5-12 5 12-5 4z"/>
+      <g class="g-grass" fill="none" stroke-width="2.2" stroke-linecap="round">
+        <path d="M140 44q-2-8-7-12M140 44q0-9 1-15M140 44q3-7 8-10"/>
+        <path d="M300 52q-2-7-6-10M300 52q1-8 2-13"/>
+        <path d="M680 38q-2-8-7-12M680 38q0-9 1-15M680 38q3-7 8-10"/>
+        <path d="M1040 55q-2-7-6-11M1040 55q0-8 1-13M1040 55q3-6 7-9"/>
+        <path d="M455 45q-2-7-6-10M455 45q1-8 2-13M455 45q3-6 7-8"/>
+        <path d="M770 39q-2-7-6-10M770 39q1-8 2-12"/>
+      </g>
+    </svg>
+  </footer>
+
   <dialog id="help">
     <h2>How to play</h2>
+    <svg class="help-art" viewBox="0 0 300 74" role="img" aria-label="A slice of ground: sand on top, clay in the middle, stone at the bottom">
+      <path class="g-sand" d="M0 10C60 4 120 16 180 10S260 4 300 10V74H0Z"/>
+      <path class="g-clay" d="M0 32C50 26 110 40 170 32S260 24 300 30V74H0Z"/>
+      <path class="g-stone" d="M0 54C70 48 130 60 190 52S260 48 300 52V74H0Z"/>
+      <text x="12" y="25">sand</text><text x="12" y="47" class="on-dark">clay</text><text x="12" y="68" class="on-dark">stone</text>
+    </svg>
     <p>You're looking at a slice of ground from the side. Paint every cell with its rock.</p>
     <ol>
       <li><strong>Sand on top, clay in the middle, stone at the bottom.</strong> Every column has all three, in that order, each at least one cell thick.</li>
@@ -89,7 +116,16 @@
   </dialog>
 
   <dialog id="win">
-    <h2>Solved</h2>
+    <div class="win-head">
+      <svg class="core" viewBox="0 0 40 84" aria-hidden="true">
+        <path class="g-stone" d="M4 52h32v24a16 6 0 0 1-32 0z"/>
+        <path class="g-clay" d="M4 26h32v26H4z"/>
+        <path class="g-sand" d="M4 10h32v16H4z"/>
+        <ellipse cx="20" cy="10" rx="16" ry="6" fill="#f3dfae"/>
+        <path d="M4 10v66M36 10v66" stroke="#0002" stroke-width="1"/>
+      </svg>
+      <h2>Solved</h2>
+    </div>
     <p id="win-text"></p>
     <p class="small" id="win-stats"></p>
     <div class="win-actions">
