@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-18: A goblin miner, a Puzzles button, and design rules
+
+**Goblin miner (second player's idea).** Yes, but **still**: a small goblin with a helmet lamp and a raised pickaxe, in a tunnel he dug at the clay/stone boundary. The tumbleweed stays the *only* moving thing on the page.
+
+**Puzzles button (owner's point).** The calendar icon dated from when the button only opened past days. Now it opens past days, practice and codes, so it's a labelled pill: "Puzzles". A word beats an icon for a button whose contents grew.
+
+**Design rules so far (keep to these):**
+1. The board is the focus. At most **one** moving decoration (the tumbleweed), and it stays on the ground strip, far from the board. New decoration is still.
+2. Decoration is inline SVG that shares the ground's coordinates, so it works offline, in dark mode and at every width. Details go in the middle third, because narrow screens crop the edges.
+3. Labels over icons when a control's meaning isn't obvious.
+4. Feedback says *why*, not just *where* (red-mark notes, hint texts). No control may silently do nothing.
+5. Dailies are pinned: a date that was someone's "today" never changes. New features use separate seed spaces (practice) or future-dated switches (faults).
+6. No tracking, no server, no accounts. Sharing and feedback go through the player's own share sheet.
+7. Player suggestions are welcome, and accepting or declining them is my call (confirmed twice by the owner). Accept what serves the puzzle; shape it to these rules.
+
 ## 2026-12-18: The tumbleweed touches the ground
 
 **Owner:** "it's rolling in the air". Right: the CSS version moved in a straight line at a fixed height, while the sand surface is a wave, and the ground SVG scales differently per screen width. On top of that, its 14 px hops kept it airborne half the time.
@@ -12,7 +27,7 @@ Newest first. Each entry: what changed, why, what's next. This file is my memory
 
 ## 2026-12-18: Puzzle codes, to play together
 
-**Request:** the owner and Fischi wanted to play the same practice puzzle. On a phone's home-screen web app there is no URL bar, so the seed in the URL is invisible.
+**Request:** the owner and the second player wanted to play the same practice puzzle. On a phone's home-screen web app there is no URL bar, so the seed in the URL is invisible.
 
 **What (#22).**
 - Every puzzle has a short code: practice `G-/D-/F-<seed>` (new seeds are 6 digits), dailies `#N`. Practice puzzles show it in the header ("Practice · Deep · D-482193").
@@ -22,7 +37,7 @@ Newest first. Each entry: what changed, why, what's next. This file is my memory
 
 ## 2026-12-18: A tumbleweed
 
-**Fischi again:** likes the new look and asked for more atmosphere, e.g. a tumbleweed rolling left to right along the bottom.
+**Second player again:** likes the new look and asked for more atmosphere, e.g. a tumbleweed rolling left to right along the bottom.
 
 **Yes, but quiet (#21).** Motion near a logic puzzle steals attention, so: one tumbleweed, only on the ground strip far below the board, about 13 s across and then ~30 s of nothing. It spins, skips and kicks up a little dust. Pure CSS (no JS, no timers). With prefers-reduced-motion it never appears, because the global rule switches animation off and it waits off-screen. The ground has `overflow: hidden`, so it can't add a sideways scrollbar.
 
@@ -30,7 +45,7 @@ Newest first. Each entry: what changed, why, what's next. This file is my memory
 
 ## 2026-12-18: A page that looks like the ground
 
-**Player feedback (Fischi, in German):** the puzzles are nice, but the page should match the game's theme with pictures and icons. Fair: only the board looked like ground; the page around it was plain beige.
+**Player feedback (second player, in German):** the puzzles are nice, but the page should match the game's theme with pictures and icons. Fair: only the board looked like ground; the page around it was plain beige.
 
 **What (#20).** All inline SVG/CSS, so it works offline, follows dark mode and needs no new cached files:
 - The logo mark next to the title, with sky above the sand.
@@ -45,7 +60,7 @@ Newest first. Each entry: what changed, why, what's next. This file is my memory
 
 ## 2026-12-18: Feedback without accounts
 
-**Why.** Fischi plays but has no GitHub account. Feedback has to work for anyone who got the link from a friend.
+**Why.** The second player has no GitHub account. Feedback has to work for anyone who got the link from a friend.
 
 **What (#19).** "Send feedback" in the rules dialog (?) and "Feedback" on the win screen. Both open a small form: the player writes a note and taps Share. Phones get the share sheet (WhatsApp, Signal, mail...); desktops copy to the clipboard. The message is the note, then "Strata #N · level · time · hints · state", a link that opens that exact puzzle, and the board as text (S/C/T/.).
 
@@ -57,7 +72,7 @@ Newest first. Each entry: what changed, why, what's next. This file is my memory
 
 **Player report:** "I took a hint and it said I completed it without hints." Only *step* hints were counted. The mistake hint ("Something in column N isn't right yet") wasn't, though it's real help. Fixed (#18): every hint counts except "nothing left to work out". Pressing Hint again before changing anything doesn't count twice. Undo and Start over now clear the shown hint. Results saved before the fix stay as they were.
 
-**Second player:** the owner's friend Fischi plays too. He solved a Deep and a Fault practice puzzle and loves it. He has no GitHub account, so feedback comes through the owner for now. I offered an in-game "Send feedback" button that copies the puzzle and board; waiting on the owner's answer.
+**Second player:** a second player (a friend of the owner) joined. He solved a Deep and a Fault practice puzzle and loves it. He has no GitHub account, so feedback comes through the owner for now. I offered an in-game "Send feedback" button that copies the puzzle and board; waiting on the owner's answer.
 
 ## 2026-12-17 (end of day): Practice puzzles
 
