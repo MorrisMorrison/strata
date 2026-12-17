@@ -58,3 +58,19 @@ test('hints build on what the player painted', () => {
   assert.equal(hint.kind, 'step');
   for (const [r, cc] of hint.cells) assert.equal(grid[r][cc], -1, 'hint points at an already painted cell');
 });
+
+test('every what-if hint names the rule that breaks', async () => {
+  const { humanSolve } = await import('../src/human.js');
+  const start = Date.UTC(2026, 11, 17);
+  let seen = 0;
+  for (let i = 0; i < 70; i++) {
+    const key = new Date(start + i * 86400000).toISOString().slice(0, 10);
+    for (const s of humanSolve(dailyPuzzle(key).puzzle, { whatIf: true }).steps) {
+      if (s.rule !== 'whatif') continue;
+      seen++;
+      assert.ok(!s.text.includes('something would break'), `${key}: ${s.text}`);
+      assert.match(s.text, /^Suppose column \d+'s (clay|stone) started at row \d+\. .*(row \d+|column \d+).* So it starts at row \d+ or (below|above)\.$/);
+    }
+  }
+  assert.ok(seen > 50, `only ${seen} what-ifs checked`);
+});

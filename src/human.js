@@ -23,6 +23,7 @@ function propagateHuman(puzzle, cols, { maxSteps = 10000, givens = true, painted
   const { w, h, clues } = puzzle;
   const steps = [];
   let ok = true;
+  let broken = null; // what went wrong, in words, when ok turns false
 
   // Narrow one bound; record a step when it actually moves.
   const tighten = (c, key, value, rule, why) => {
@@ -31,7 +32,10 @@ function propagateHuman(puzzle, cols, { maxSteps = 10000, givens = true, painted
     if (lower ? value <= s[key] : value >= s[key]) return false;
     const before = Array.from({ length: h }, (_, r) => cellOf(s, r));
     s[key] = value;
-    if (s.aLo > s.aHi || s.bLo > s.bHi) ok = false;
+    if (ok && (s.aLo > s.aHi || s.bLo > s.bHi)) {
+      ok = false;
+      broken = `column ${c + 1}'s ${s.aLo > s.aHi ? 'clay' : 'stone'} would have nowhere left to start`;
+    }
     const cells = [];
     if (ok) for (let r = 0; r < h; r++) if (before[r] === -1 && cellOf(s, r) !== -1) cells.push([r, c, cellOf(s, r)]);
     steps.push({ rule, col: c, text: why, cells });
@@ -155,6 +159,12 @@ function propagateHuman(puzzle, cols, { maxSteps = 10000, givens = true, painted
       const name = ROCK_NAMES[k.rock];
       if (m > k.count || p < k.count) {
         ok = false;
+        broken =
+          m > k.count
+            ? k.count === 0
+              ? `row ${k.row + 1} would get some ${name}, but it has none`
+              : `row ${k.row + 1} would get more than its ${k.count} ${name}`
+            : `row ${k.row + 1} couldn't get its ${k.count} ${name}`;
         break;
       }
       if (p === k.count && m < k.count) {
@@ -175,7 +185,7 @@ function propagateHuman(puzzle, cols, { maxSteps = 10000, givens = true, painted
     if (steps.length === before) break;
   }
 
-  return { ok, cols, steps };
+  return { ok, cols, steps, broken };
 }
 
 const isDone = (cols) => cols.every((s) => s.aLo === s.aHi && s.bLo === s.bHi);
@@ -201,7 +211,8 @@ export function humanSolve(puzzle, { whatIf = false, painted = [] } = {}) {
           const trial = copy(res.cols);
           trial[c][end] = v;
           trial[c][other] = v;
-          if (propagateHuman(puzzle, trial, { givens: false }).ok) continue;
+          const tried = propagateHuman(puzzle, trial, { givens: false });
+          if (tried.ok) continue;
           const cols = copy(res.cols);
           cols[c][end] = next;
           whatIfs++;
@@ -209,7 +220,14 @@ export function humanSolve(puzzle, { whatIf = false, painted = [] } = {}) {
           for (let r = 0; r < puzzle.h; r++) {
             if (cellOf(res.cols[c], r) === -1 && cellOf(cols[c], r) !== -1) cells.push([r, c, cellOf(cols[c], r)]);
           }
-          steps.push({ rule: 'whatif', col: c, cells, text: `Suppose column ${c + 1}'s ${name} started at row ${v + 1}: that breaks a rule further on, so it doesn't.` });
+          const instead = end === lo ? `at row ${v + 2} or below` : `at row ${v} or above`;
+          const then = tried.steps.length <= 1 ? 'Then' : 'Following the rules from there';
+          steps.push({
+            rule: 'whatif',
+            col: c,
+            cells,
+            text: `Suppose column ${c + 1}'s ${name} started at row ${v + 1}. ${then}, ${tried.broken ?? 'something would break'}. So it starts ${instead}.`,
+          });
           res = propagateHuman(puzzle, cols, { givens: false });
           steps.push(...res.steps);
           found = true;
