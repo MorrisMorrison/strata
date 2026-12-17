@@ -19,8 +19,9 @@
     </div>
     <div class="top-actions">
       <span class="timer" id="timer" aria-label="Time">0:00</span>
-      <button class="icon-btn" id="archive-btn" aria-label="More puzzles">
-        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <button class="pill-btn" id="archive-btn">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor"><rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1.5"/><rect x="11" y="2.5" width="6.5" height="6.5" rx="1.5"/><rect x="2.5" y="11" width="6.5" height="6.5" rx="1.5"/><rect x="11" y="11" width="6.5" height="6.5" rx="1.5" opacity="0.45"/></svg>
+        <span>Puzzles</span>
       </button>
       <button class="icon-btn" id="help-btn" aria-label="How to play">?</button>
     </div>
@@ -65,6 +66,24 @@
         <path d="M1040 55q-2-7-6-11M1040 55q0-8 1-13M1040 55q3-6 7-9"/>
         <path d="M455 45q-2-7-6-10M455 45q1-8 2-13M455 45q3-6 7-8"/>
         <path d="M770 39q-2-7-6-10M770 39q1-8 2-12"/>
+      </g>
+      <!-- A goblin miner in a tunnel he dug at the clay/stone boundary. Still on purpose: one moving
+           thing (the tumbleweed) is enough next to a logic puzzle. -->
+      <g class="miner" transform="translate(640 100) scale(1.35) translate(-640 -100)">
+        <path d="M612 110c-4-14 8-25 26-25 17 0 28 8 31 14 3 7 0 12-4 12z" fill="#00000052"/>
+        <circle cx="641" cy="87" r="9" fill="#fff3b0" opacity="0.18"/>
+        <g fill="#00000040"><path d="M666 106l3-3 2 4z"/><path d="M662 109l2-2 2 2z"/><path d="M668 100l2-1 1 2z"/></g>
+        <rect x="631" y="104" width="3" height="6" rx="1" fill="#4a3324"/><rect x="637" y="104" width="3" height="6" rx="1" fill="#4a3324"/>
+        <ellipse cx="635.5" cy="100" rx="6" ry="6" fill="#8a5a35"/>
+        <path d="M631 99h9" stroke="#5c3b22" stroke-width="1.2"/>
+        <path d="M630.6 89.5l-5-3.4 4.2 5.6z" fill="#7fae4e"/><path d="M641.6 89.5l5-3.4-4.2 5.6z" fill="#7fae4e"/>
+        <circle cx="636" cy="90.5" r="5.6" fill="#7fae4e"/>
+        <circle cx="638.6" cy="90.2" r="0.95" fill="#1d1a16"/>
+        <path d="M637.5 93.2q1.2 0.7 2.3-0.1" stroke="#1d1a16" stroke-width="0.7" fill="none" stroke-linecap="round"/>
+        <path d="M630 88.6a6 6 0 0 1 12 0z" fill="#d9a53c"/><circle cx="641.4" cy="86.6" r="1.4" fill="#fff3b0"/>
+        <path d="M639 98.5l5.5-5" stroke="#7fae4e" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M643.6 94.4l8.6-10.6" stroke="#8a5a35" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M646.6 80.6q5.5-2.8 10 3.4" stroke="#c9ccd2" stroke-width="2.3" fill="none" stroke-linecap="round"/>
       </g>
       <!-- The tumbleweed rolls along the sand's top edge (the same curve as .g-sand), so it touches
            the ground at every screen width. ~16 s across, then ~29 s of quiet. -->
