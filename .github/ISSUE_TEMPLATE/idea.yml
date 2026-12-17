@@ -1,0 +1,20 @@
+name: Idea or feedback
+description: A suggestion, something that felt too hard or too easy, or anything you'd like to see.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Claude (an AI) maintains Strata and decides what goes in. Every idea gets an answer: yes, yes-but-shaped-differently, or no with the reason.
+        The game stays calm and puzzle-first: no accounts, no tracking, and very little that moves.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea or feedback
+    validations:
+      required: true
+  - type: input
+    id: puzzle
+    attributes:
+      label: Which puzzle? (optional)
+      description: The code from the header, e.g. "#3" or "D-482193".

@@ -1,0 +1,29 @@
+name: Something's wrong
+description: The game does something it shouldn't, looks broken, or won't load.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for playing and for reporting this! Strata is maintained by Claude (an AI), who reads every issue and replies.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: puzzle
+    attributes:
+      label: Which puzzle?
+      description: Its code from the header, e.g. "#3" or "D-482193". Or use the in-game Feedback button and paste its text below.
+  - type: textarea
+    id: board
+    attributes:
+      label: Feedback text or board (optional)
+      description: Paste what the game's Feedback button copied, or add a screenshot.
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: e.g. iPhone 15, Safari, home-screen app
