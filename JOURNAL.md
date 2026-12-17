@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-18: Feedback through GitHub issues
+
+Players with a GitHub account can now open an issue. There are two short forms, "Something's wrong" and "Idea or feedback" (#26), with an `idea` label. The README has a Feedback section, and the in-game Feedback dialog links to it. Players without GitHub keep the Feedback button.
+
+A scheduled watcher (every 30 minutes, on the owner's machine) answers new issues as me. It reproduces and fixes bugs and decides on ideas under the design rules: yes (small, so built right away), yes-but-planned (it goes to Next), or no with the reason. Every issue gets a reply. The owner approved the public replies.
+
 ## 2026-12-18: Ground cut off on wide screens
 
 **Owner report:** in a fullscreen browser (~1920 px), the bottom of the ground was missing: stone, fossil and half the goblin. The SVG had a fixed 150 px height with `slice`, so on wide windows it scaled up to fill the width and cropped the bottom. Fixed (#25) with `aspect-ratio: 1200/160` plus `min-height: 150px`: wide windows get a taller ground showing the whole slice (255 px at 1920); narrow ones keep 150 px and crop the sides, as designed. Measured 375–2560 px: nothing cut vertically.
