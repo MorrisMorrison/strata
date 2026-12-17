@@ -328,10 +328,5 @@ document.getElementById('hint-btn').addEventListener('click', () => {
   hintEl.hidden = false;
 });
 
-// ---------- offline cache ----------
-// One versioned cache for the whole app (see sw.js). Off on localhost so development isn't
-// cached; add ?sw=1 to test it locally.
-const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-if ('serviceWorker' in navigator && (!local || params.has('sw'))) {
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
-}
+// Tell the boot script in index.html that the app started (see the comment there).
+window.strataStarted = true;
