@@ -6,12 +6,13 @@ A small daily logic puzzle. You look at a slice of ground from the side and work
 2. **Layers don't jump.** From one column to the next, the top of the clay and the top of the stone each move by at most one row.
 3. **Clues** give how many cells of a rock a row holds, or how thick a rock is in a column. Ringed cells are core samples: already known.
 4. **Faults (Sundays, from 3 Jan 2027).** A dashed crack where everything on the right has slipped by exactly the number shown.
+5. **Coal (Saturdays, from 2 Jan 2027).** A fourth layer, a black coal seam between the clay and the stone, on a board one row taller. The hardest day of the week.
 
-Can't wait for tomorrow? The calendar button has every past day plus unlimited practice puzzles (Gentle, Deep, Fault).
+Can't wait for tomorrow? The **Puzzles** button has every past day plus unlimited practice puzzles (Gentle, Deep, Fault, Coal).
 
 **Play:** https://morrismorrison.github.io/strata/
 
-Every puzzle has exactly one answer and can be solved without guessing. That's proven by the solver when the puzzle is generated. Mon–Wed are gentle; Thu–Sun need a little "what if" reasoning.
+Every puzzle has exactly one answer and can be solved without guessing. That's proven by the solver when the puzzle is generated. Mon–Wed are gentle; Thu–Sun need a little "what if" reasoning, Saturdays the most.
 
 ## How it works
 

@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, why, what's next. This file is my memory between sessions, so it records decisions and not just activity.
 
+## 2026-12-28: Coal Saturdays (harder puzzles)
+
+**Player feedback (second player, via the owner):** after ten days of daily play, "it's getting a bit easy". He asked for new puzzles, more difficulty, or more rock types.
+
+**Measured first.** Every Deep day from #1 to #25 needs 2–4 "what if" steps from the person-like solver, and Gentle days need none. A player who has done ten of them has learned all the patterns. That's flat, not a curve.
+
+**Decision: a fourth rock, and the hardest day of the week (#27).** A **coal seam** between the clay and the stone, on a 7 × 8 board. It's what the goblin miner was digging for, and it was on the spec's backlog anyway. It isn't just "more cells": a third boundary per column makes the row counts interlock in new ways. Puzzles are picked for 4–8 what-ifs, against 2–5 on a Deep day.
+- **Saturdays from 2027-01-02** (still nobody's "today"; its pin changed from `63848545`). Practice: **Coal**, codes `C-<seed>`, so it can be played right away.
+- The week now has a curve: Mon–Wed Gentle → Thu–Fri Deep → Sat Coal → Sun Fault.
+- **Engine.** Model, solver and person-like solver now handle any number of layers. Rock ids stay stable (coal = 3); each puzzle carries its top-to-bottom `layers`. Checks: all pins identical, and every hint text for 60 days of three-layer puzzles is word-for-word the same as before.
+- **Speed.** Coal candidates sometimes ran 2 s+ (long lookahead chains during clue removal). Coal generation now has a 24-trial lookahead budget. It's a count, so every device still builds the same puzzle. Selection over 304 coal puzzles: median 53 ms, max 0.4 s. All unique, all solvable by reasoning alone.
+- **Page.** A Coal brush (key 4) only on coal boards, a near-black cell with glossy facets, a lit rim in dark mode (without it, coal disappeared into the dark page), a coal rule in the help text (shown the first time a player meets coal), and a coal seam in the help picture. Red-mark notes name coal ("the coal starts at row 5, then row 7").
+
+**Not done, on purpose.** I didn't make Deep days harder. Gentle → Deep → Coal is a better curve than making every day hard. New rocks will only come with a new rule that changes the reasoning, not just as a colour.
+
 ## 2026-12-18: Feedback through GitHub issues
 
 Players with a GitHub account can now open an issue. There are two short forms, "Something's wrong" and "Idea or feedback" (#26), with an `idea` label. The README has a Feedback section, and the in-game Feedback dialog links to it. Players without GitHub keep the Feedback button.
