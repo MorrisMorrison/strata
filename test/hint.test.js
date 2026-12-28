@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nextHint } from '../src/human.js';
 import { dailyPuzzle } from '../src/daily.js';
-import { solutionGrid, SAND, STONE } from '../src/model.js';
+import { solutionGrid, layersOf, SAND, STONE } from '../src/model.js';
 
 const startGrid = (puzzle) => {
   const g = Array.from({ length: puzzle.h }, (_, r) =>
@@ -17,7 +17,7 @@ test('following only hints solves every daily for six weeks', () => {
   for (let i = 0; i < 42; i++) {
     const key = new Date(start + i * 86400000).toISOString().slice(0, 10);
     const { puzzle, solution } = dailyPuzzle(key);
-    const answer = solutionGrid(solution, puzzle.h);
+    const answer = solutionGrid(solution, puzzle.h, layersOf(puzzle));
     const grid = startGrid(puzzle);
     let hints = 0;
     while (grid.some((row) => row.includes(-1))) {
@@ -36,7 +36,7 @@ test('following only hints solves every daily for six weeks', () => {
 
 test('a wrong cell gets a column-level nudge, not the answer', () => {
   const { puzzle, solution } = dailyPuzzle('2026-12-21');
-  const answer = solutionGrid(solution, puzzle.h);
+  const answer = solutionGrid(solution, puzzle.h, layersOf(puzzle));
   const grid = startGrid(puzzle);
   const r = 3;
   const c = 4;
@@ -49,7 +49,7 @@ test('a wrong cell gets a column-level nudge, not the answer', () => {
 
 test('hints build on what the player painted', () => {
   const { puzzle, solution } = dailyPuzzle('2026-12-22');
-  const answer = solutionGrid(solution, puzzle.h);
+  const answer = solutionGrid(solution, puzzle.h, layersOf(puzzle));
   const grid = startGrid(puzzle);
   // Paint a stone cell high up in a column; the hint should be able to use it.
   const c = solution.b.indexOf(Math.min(...solution.b));
@@ -69,7 +69,7 @@ test('every what-if hint names the rule that breaks', async () => {
       if (s.rule !== 'whatif') continue;
       seen++;
       assert.ok(!s.text.includes('something would break'), `${key}: ${s.text}`);
-      assert.match(s.text, /^Suppose column \d+'s (clay|stone) started at row \d+\. .*(row \d+|column \d+).* So it starts at row \d+ or (below|above)\.$/);
+      assert.match(s.text, /^Suppose column \d+'s (clay|coal|stone) started at row \d+\. .*(row \d+|column \d+).* So it starts at row \d+ or (below|above)\.$/);
     }
   }
   assert.ok(seen > 50, `only ${seen} what-ifs checked`);

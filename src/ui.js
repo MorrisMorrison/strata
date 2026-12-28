@@ -1,7 +1,7 @@
 // The play page. Everything here is DOM; puzzle logic lives in the other modules.
 
-import { dailyPuzzle, practicePuzzle, practiceCode, parseCode, PRACTICE_KINDS, dateKey, EPOCH, puzzleNumber, strengthFor, hasFault } from './daily.js';
-import { solutionGrid, ROCK_NAMES, SAND, CLAY, STONE, faultAt } from './model.js';
+import { dailyPuzzle, practicePuzzle, practiceCode, parseCode, PRACTICE_KINDS, dateKey, EPOCH, puzzleNumber, strengthFor, hasFault, hasCoal } from './daily.js';
+import { solutionGrid, layersOf, ROCK_NAMES, SAND, CLAY, STONE, COAL, faultAt } from './model.js';
 import { GENERATOR_VERSION } from './generator.js';
 import { nextHint } from './human.js';
 
@@ -16,13 +16,16 @@ const asked = params.get('date') ?? '';
 const key =
   /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked >= EPOCH && (asked <= today || isLocalHost) ? asked : today;
 // ?practice=<kind>-<seed> plays an extra puzzle outside the daily calendar.
-const practiceMatch = /^(gentle|deep|fault)-(\d{1,9})$/.exec(params.get('practice') ?? '');
+const practiceMatch = /^(gentle|deep|fault|coal)-(\d{1,9})$/.exec(params.get('practice') ?? '');
 const practice = practiceMatch ? { kind: practiceMatch[1], seed: +practiceMatch[2] } : null;
 const fromArchive = !!practice || key !== today; // neither counts towards the streak
 const daily = practice ? practicePuzzle(practice.kind, practice.seed) : dailyPuzzle(key);
 const { puzzle, solution } = daily;
 const { w, h, clues } = puzzle;
-const answer = solutionGrid(solution, h);
+const layers = layersOf(puzzle); // top to bottom
+const rank = (v) => layers.indexOf(v);
+const isCoal = layers.includes(COAL);
+const answer = solutionGrid(solution, h, layers);
 // Practice keeps one save slot (the puzzle in progress), so old practice boards don't pile up.
 const storeKey = practice ? 'strata:practice' : `strata:v${GENERATOR_VERSION}:${key}`;
 
@@ -140,7 +143,7 @@ const rowWord = (n) => `${n} row${n === 1 ? '' : 's'}`;
 function render() {
   const breaks = []; // plain-words reasons for everything shown in red
   const jumps = []; // rule-2 breaks, listed under one explanation
-  const disordered = []; // columns whose rocks aren't top-to-bottom sand, clay, stone
+  const disordered = []; // columns whose rocks aren't in the layers' top-to-bottom order
   for (let r = 0; r < h; r++) {
     for (let c = 0; c < w; c++) {
       const el = cellEls[r][c];
@@ -162,19 +165,20 @@ function render() {
   for (let c = 0; c < w; c++) {
     const col = cells.map((row) => row[c]);
     let bad = false;
-    let last = SAND;
+    let last = 0;
     for (const v of col) {
       if (v === EMPTY) continue;
-      if (v < last) bad = true;
-      last = v;
+      if (rank(v) < last) bad = true;
+      last = rank(v);
     }
     const full = col.every((v) => v !== EMPTY);
     if (bad) disordered.push(c + 1);
-    if (full && !bad && !col.includes(CLAY)) {
+    const missing = full && !bad ? layers.slice(1, -1).filter((x) => !col.includes(x)) : [];
+    if (missing.length) {
       bad = true;
-      breaks.push(`Column ${c + 1} needs at least one clay between its sand and stone.`);
+      breaks.push(`Column ${c + 1} needs at least one ${missing.map((x) => ROCK_NAMES[x]).join(' and one ')} between its sand and stone.`);
     }
-    profile.push(full && !bad ? [col.indexOf(CLAY), col.indexOf(STONE)] : null);
+    profile.push(full && !bad ? layers.slice(1).map((x) => col.indexOf(x)) : null);
     for (let r = 0; r < h; r++) cellEls[r][c].classList.toggle('col-bad', bad);
   }
   // Rule 2 (or a fault's exact slip) between neighbouring finished columns.
@@ -182,13 +186,11 @@ function render() {
     const p = profile[c];
     const q = profile[c + 1];
     const slip = faultAt(puzzle.faults, c);
-    const broken = p && q && (slip == null
-      ? Math.abs(p[0] - q[0]) > 1 || Math.abs(p[1] - q[1]) > 1
-      : q[0] - p[0] !== slip || q[1] - p[1] !== slip);
-    if (broken) {
+    const off = (j) => (slip == null ? Math.abs(p[j] - q[j]) > 1 : q[j] - p[j] !== slip);
+    const layer = p && q ? p.findIndex((_, j) => off(j)) : -1;
+    if (layer >= 0) {
       const [x, y] = [c + 1, c + 2];
-      const layer = (slip == null ? Math.abs(p[0] - q[0]) > 1 : q[0] - p[0] !== slip) ? 0 : 1;
-      const name = layer === 0 ? 'clay' : 'stone';
+      const name = ROCK_NAMES[layers[layer + 1]];
       const [from, to] = [p[layer] + 1, q[layer] + 1];
       breaks.push(
         slip == null
@@ -213,7 +215,7 @@ function render() {
   board.classList.toggle('solved', solved);
   if (disordered.length) {
     const list = disordered.length > 1 ? `columns ${disordered.slice(0, -1).join(', ')} and ${disordered.at(-1)}` : `column ${disordered[0]}`;
-    breaks.unshift(`Sand, clay and stone go top to bottom, in that order. That isn't so in ${list}.`);
+    breaks.unshift(`${isCoal ? 'Sand, clay, coal and stone' : 'Sand, clay and stone'} go top to bottom, in that order. That isn't so in ${list}.`);
   }
   if (jumps.length) {
     breaks.push(
@@ -288,6 +290,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === '1') setBrush(SAND);
   else if (e.key === '2') setBrush(CLAY);
   else if (e.key === '3') setBrush(STONE);
+  else if (e.key === '4' && isCoal) setBrush(COAL);
   else if (e.key === '0') setBrush(EMPTY);
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') undo();
 });
@@ -352,7 +355,7 @@ function checkWin() {
   setTimeout(showWin, 450);
 }
 
-const level = (daily.strength === 'plain' ? 'Gentle' : 'Deep') + (puzzle.faults ? ' · Fault' : '');
+const level = isCoal ? 'Coal' : (daily.strength === 'plain' ? 'Gentle' : 'Deep') + (puzzle.faults ? ' · Fault' : '');
 const title = practice ? 'practice' : `#${daily.number}`;
 const practiceUrl = (kind) => {
   const dev = fakeToday ? `&today=${fakeToday}` : '';
@@ -441,7 +444,7 @@ function buildArchive() {
     const dev = fakeToday ? `today=${fakeToday}` : '';
     a.href = k === today ? `./${dev ? `?${dev}` : ''}` : `?date=${k}${dev ? `&${dev}` : ''}`;
     if (k === key) a.setAttribute('aria-current', 'page');
-    const kind = (strengthFor(k) === 'plain' ? 'Gentle' : 'Deep') + (hasFault(k) ? ' · Fault' : '');
+    const kind = hasCoal(k) ? 'Coal' : (strengthFor(k) === 'plain' ? 'Gentle' : 'Deep') + (hasFault(k) ? ' · Fault' : '');
     const st = dayStatus(k);
     a.innerHTML = `<span class="a-num">#${puzzleNumber(k)}</span><span class="a-day">${k === today ? 'Today' : fmtDay(k)}</span><span class="a-kind">${kind}</span><span class="a-status ${st.cls}">${st.text}</span>`;
     li.appendChild(a);
@@ -485,8 +488,11 @@ document.getElementById('archive-btn').addEventListener('click', () => {
 const help = document.getElementById('help');
 document.getElementById('help-btn').addEventListener('click', () => help.showModal());
 document.getElementById('rule-fault').hidden = !puzzle.faults;
-// Show the rules the first time, and again the first time a player meets a fault.
-const helpKey = puzzle.faults ? 'strata:seen-fault-help' : 'strata:seen-help';
+document.getElementById('rule-coal').hidden = !isCoal;
+document.getElementById('brush-coal').hidden = !isCoal;
+document.querySelector('.help-art .g-coal').style.display = isCoal ? '' : 'none';
+// Show the rules the first time, and again the first time a player meets a fault or coal.
+const helpKey = puzzle.faults ? 'strata:seen-fault-help' : isCoal ? 'strata:seen-coal-help' : 'strata:seen-help';
 if (!localStorage.getItem(helpKey)) {
   help.showModal();
   try {
@@ -534,13 +540,13 @@ const feedbackStatus = document.getElementById('feedback-status');
 function feedbackMessage() {
   const where = practice ? `?practice=${practice.kind}-${practice.seed}` : `?date=${key}`;
   const state = solved ? 'solved' : touched ? 'in progress' : 'not started';
-  const grid = cells.map((row) => row.map((v) => (v === EMPTY ? '.' : 'SCT'[v])).join('')).join('\n');
+  const grid = cells.map((row) => row.map((v) => (v === EMPTY ? '.' : 'SCTK'[v])).join('')).join('\n');
   return [
     feedbackText.value.trim() || '(no note)',
     '',
     `— Strata ${title} · ${level} · ${fmt(elapsed)} · ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} · ${state}`,
     `${location.origin}${location.pathname}${where}`,
-    'Board (S sand, C clay, T stone, . empty):',
+    `Board (S sand, C clay, ${isCoal ? 'K coal, ' : ''}T stone, . empty):`,
     grid,
   ].join('\n');
 }

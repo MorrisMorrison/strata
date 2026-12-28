@@ -1,7 +1,7 @@
 // Puzzle generator: random layers, then remove clues while the puzzle stays solvable by logic.
 
 import { mulberry32, randInt, shuffle } from './rng.js';
-import { allClues, isValidSolution } from './model.js';
+import { allClues, isValidSolution, columnsToSolution } from './model.js';
 import { solve, PLAIN } from './solver.js';
 
 export const GENERATOR_VERSION = 1;
@@ -42,25 +42,49 @@ export function randomFaultSolution(rng, w, h) {
   }
 }
 
-function makePuzzle(w, h, atoms, faults) {
+/**
+ * Like randomSolution, for any number of layers (used for coal: four). One random walk per
+ * boundary; reject until every layer is at least one cell thick everywhere. Separate function
+ * so three-layer puzzles use the RNG exactly as before.
+ */
+export function randomLayeredSolution(rng, w, h, n) {
+  for (;;) {
+    const cols = [];
+    for (let c = 0; c < w; c++) {
+      cols.push(Array.from({ length: n - 1 }, (_, j) => {
+        const lo = j + 1;
+        const hi = h - n + 1 + j;
+        return c === 0 ? randInt(rng, lo, hi) : Math.min(hi, Math.max(lo, cols[c - 1][j] + randInt(rng, -1, 1)));
+      }));
+    }
+    const sol = columnsToSolution(cols);
+    if (isValidSolution(sol, h)) return sol;
+  }
+}
+
+function makePuzzle(w, h, atoms, faults, layers) {
   const clues = { rows: [], cols: [], samples: [] };
   for (const { kind, clue } of atoms) clues[kind].push(clue);
-  return faults?.length ? { w, h, clues, faults } : { w, h, clues };
+  const p = faults?.length ? { w, h, clues, faults } : { w, h, clues };
+  if (layers) p.layers = layers;
+  return p;
 }
 
 /**
  * Generate one puzzle from a seed.
- * opts: { w, h, strength } — strength is the deduction level the puzzle must be solvable with.
+ * opts: { w, h, strength, fault, layers } — strength is the deduction level the puzzle must be
+ * solvable with; layers (e.g. COAL_LAYERS) makes a puzzle with more than the usual three.
  */
 export function generate(seed, opts = {}) {
   const w = opts.w ?? 7;
   const h = opts.h ?? 7;
   const strength = opts.strength ?? PLAIN;
   const rng = mulberry32(seed);
+  const layers = opts.layers;
   const faulted = opts.fault ? randomFaultSolution(rng, w, h) : null;
-  const solution = faulted ? faulted.solution : randomSolution(rng, w, h);
+  const solution = layers ? randomLayeredSolution(rng, w, h, layers.length) : faulted ? faulted.solution : randomSolution(rng, w, h);
   const faults = faulted?.faults;
-  const every = allClues(solution, h);
+  const every = allClues(solution, h, layers);
 
   // Removal order: samples first (few pre-drilled cells), then column clues, then row clues,
   // which need the most reasoning and so end up carrying the puzzle. Column clues are strong
@@ -81,13 +105,16 @@ export function generate(seed, opts = {}) {
   const order = [...samples, ...cols, ...rows];
   let atoms = order.slice();
 
+  // Coal boards are big enough for runaway lookahead chains; past this budget a clue stays.
+  // (Three-layer puzzles get no budget, so they come out exactly as before.)
+  const budget = layers ? { maxLookaheads: 24 } : undefined;
   for (const atom of order) {
     const without = atoms.filter((x) => x !== atom);
-    if (solve(makePuzzle(w, h, without, faults), strength).solved) atoms = without;
+    if (solve(makePuzzle(w, h, without, faults, layers), strength, budget).solved) atoms = without;
   }
 
-  const puzzle = makePuzzle(w, h, atoms, faults);
-  const res = solve(puzzle, strength);
+  const puzzle = makePuzzle(w, h, atoms, faults, layers);
+  const res = solve(puzzle, strength, budget);
   return {
     puzzle,
     solution,

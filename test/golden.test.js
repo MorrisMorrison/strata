@@ -19,7 +19,11 @@ const GOLDEN = {
   '2026-12-24': 'aa33c493',
   '2026-12-27': '7a96ef05', // differs from v1: v1 picked a deep day with no "what if" step
   '2027-01-01': '8916af84',
-  '2027-01-02': '63848545', // Saturday: no fault
+  // Coal Saturdays (from 2027-01-02). Jan 2 changed when coal was added on 2026-12-28,
+  // before it was anyone's "today" (it had been '63848545', a plain Deep day).
+  '2027-01-02': 'cf33924f',
+  '2027-01-09': 'f5717488',
+  '2027-06-12': '6951cbb3',
   // Fault Sundays (from 2027-01-03). Mar 14 and Jul 4 changed when faults were added on
   // 2026-12-17, long before either was anyone's "today".
   '2027-01-03': 'bb3803eb',

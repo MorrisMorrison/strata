@@ -7,6 +7,7 @@
   --sand: #e9cf94;
   --clay: #c46f45;
   --stone: #5d636e;
+  --coal: #26221f;
   --bad: #c0392b;
   --accent: #3d6b5a;
   --cell: min(46px, calc((100vw - 32px) / 9.2));
@@ -183,6 +184,11 @@ main { display: flex; flex-direction: column; align-items: center; gap: 14px; wi
   background-image: radial-gradient(#7e8591 1.4px, transparent 2px), radial-gradient(#474c55 1.2px, transparent 1.8px) !important;
   background-size: 11px 11px, 9px 9px !important;
   background-position: 0 0, 4px 5px !important; box-shadow: none !important; }
+/* Coal: near-black with glossy facets, so it reads apart from stone without colour too. */
+.rock-3 { background-color: var(--coal) !important;
+  background-image: linear-gradient(135deg, #0000 0 40%, #5a534c66 40% 46%, #0000 46%), linear-gradient(45deg, #0000 0 62%, #8a817833 62% 66%, #0000 66%) !important;
+  background-size: 13px 13px, 17px 17px !important; box-shadow: none !important; }
+.g-coal { fill: var(--coal); }
 .rock-empty { background: var(--empty); box-shadow: inset 0 0 0 1.5px var(--line); }
 
 /* Core samples and the always-known surface/bedrock rows. */
@@ -272,6 +278,10 @@ dialog li { margin-bottom: 8px; }
     color-scheme: dark;
   }
   dialog { background: #2a2622; }
+  /* Coal would melt into the dark page: blacker than the page, with a lit rim and brighter facets. */
+  :root { --coal: #0c0b0a; }
+  .rock-3 { box-shadow: inset 0 0 0 1.5px #6f665d !important;
+    background-image: linear-gradient(135deg, #0000 0 40%, #8a807666 40% 46%, #0000 46%), linear-gradient(45deg, #0000 0 62%, #a1978c44 62% 66%, #0000 66%) !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

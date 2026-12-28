@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { humanSolve, knownCells } from '../src/human.js';
 import { generate } from '../src/generator.js';
 import { dailyPuzzle, strengthFor } from '../src/daily.js';
-import { solutionGrid } from '../src/model.js';
+import { solutionGrid, solutionColumns } from '../src/model.js';
 import { LOOKAHEAD, PLAIN } from '../src/solver.js';
 
 const inRange = (cols, sol) =>
-  cols.every((s, c) => s.aLo <= sol.a[c] && sol.a[c] <= s.aHi && s.bLo <= sol.b[c] && sol.b[c] <= s.bHi);
+  solutionColumns(sol).every((p, c) => p.every((v, j) => cols[c].lo[j] <= v && v <= cols[c].hi[j]));
 
 test('person-like steps never rule out the real answer', () => {
   for (let seed = 1; seed <= 40; seed++) {
